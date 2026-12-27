@@ -1,0 +1,44 @@
+{
+  "slug": "astroneer",
+  "nome": "Astroneer",
+  "fontes": ["https://astroneer.wiki.gg/wiki/Resources", "https://astroneer.fandom.com/wiki/Items"],
+  "itens": [
+    {"slug": "compound", "nome": "Compound", "nome_pt": "Composto", "onde_achar": "Todos os planetas"},
+    {"slug": "resin", "nome": "Resin", "nome_pt": "Resina", "onde_achar": "Todos os planetas"},
+    {"slug": "organic", "nome": "Organic", "nome_pt": "Orgânico", "onde_achar": "Todos os planetas, escavando plantas"},
+    {"slug": "clay", "nome": "Clay", "nome_pt": "Argila", "onde_achar": "Todos os planetas"},
+    {"slug": "quartz", "nome": "Quartz", "nome_pt": "Quartzo", "onde_achar": "Todos os planetas"},
+    {"slug": "laterite", "nome": "Laterite", "nome_pt": "Laterita", "onde_achar": "Todos os planetas"},
+    {"slug": "sphalerite", "nome": "Sphalerite", "nome_pt": "Esfalerita", "onde_achar": "Sylva, Desolo e Aeoluz"},
+    {"slug": "wolframite", "nome": "Wolframite", "nome_pt": "Volframita", "onde_achar": "Desolo, Calidor e Aeoluz"},
+    {"slug": "malachite", "nome": "Malachite", "nome_pt": "Malaquita", "onde_achar": "Sylva, Calidor e Aeoluz"},
+    {"slug": "hematite", "nome": "Hematite", "nome_pt": "Hematita", "onde_achar": "Novus, Glacio e Aeoluz"},
+    {"slug": "lithium", "nome": "Lithium", "nome_pt": "Lítio", "onde_achar": "Vesania, Novus e Aeoluz"},
+
+    {"slug": "carbon", "nome": "Carbon", "nome_pt": "Carbono", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"organic": 1}}]},
+    {"slug": "ceramic", "nome": "Ceramic", "nome_pt": "Cerâmica", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"clay": 1}}]},
+    {"slug": "glass", "nome": "Glass", "nome_pt": "Vidro", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"quartz": 1}}]},
+    {"slug": "aluminum", "nome": "Aluminum", "nome_pt": "Alumínio", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"laterite": 1}}]},
+    {"slug": "zinc", "nome": "Zinc", "nome_pt": "Zinco", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"sphalerite": 1}}]},
+    {"slug": "tungsten", "nome": "Tungsten", "nome_pt": "Tungstênio", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"wolframite": 1}}]},
+    {"slug": "copper", "nome": "Copper", "nome_pt": "Cobre", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"malachite": 1}}]},
+    {"slug": "iron", "nome": "Iron", "nome_pt": "Ferro", "receitas": [{"bancada": "smelting-furnace", "tempo_seg": 15, "ingredientes": {"hematite": 1}}]},
+
+    {"slug": "rubber", "nome": "Rubber", "nome_pt": "Borracha", "receitas": [{"bancada": "chemistry-lab", "ingredientes": {"organic": 1, "resin": 1}}]},
+    {"slug": "plastic", "nome": "Plastic", "nome_pt": "Plástico", "receitas": [{"bancada": "chemistry-lab", "ingredientes": {"carbon": 1, "compound": 1}}]},
+    {"slug": "aluminum-alloy", "nome": "Aluminum Alloy", "nome_pt": "Liga de alumínio", "receitas": [{"bancada": "chemistry-lab", "ingredientes": {"aluminum": 1, "copper": 1}}]},
+
+    {"slug": "small-printer", "nome": "Small Printer", "nome_pt": "Impressora pequena", "receitas": [{"bancada": null, "ingredientes": {"compound": 1}}]},
+    {"slug": "medium-printer", "nome": "Medium Printer", "nome_pt": "Impressora média", "receitas": [{"bancada": "small-printer", "ingredientes": {"compound": 2}}]},
+    {"slug": "large-printer", "nome": "Large Printer", "nome_pt": "Impressora grande", "receitas": [{"bancada": "medium-printer", "ingredientes": {"compound": 3}}]},
+    {"slug": "smelting-furnace", "nome": "Smelting Furnace", "nome_pt": "Fornalha de fundição", "receitas": [{"bancada": "medium-printer", "desbloqueio": "250 bytes", "ingredientes": {"resin": 2, "compound": 1}}]},
+    {"slug": "research-chamber", "nome": "Research Chamber", "nome_pt": "Câmara de pesquisa", "receitas": [{"bancada": "medium-printer", "ingredientes": {"compound": 2, "resin": 1}}]},
+    {"slug": "chemistry-lab", "nome": "Chemistry Lab", "nome_pt": "Laboratório de química", "receitas": [{"bancada": "medium-printer", "desbloqueio": "1600 bytes", "ingredientes": {"ceramic": 1, "glass": 1, "tungsten": 1}}]},
+    {"slug": "atmospheric-condenser", "nome": "Atmospheric Condenser", "nome_pt": "Condensador atmosférico", "receitas": [{"bancada": "medium-printer", "desbloqueio": "2200 bytes", "ingredientes": {"plastic": 1, "glass": 1, "iron": 1}}]},
+    {"slug": "oxygenator", "nome": "Oxygenator", "nome_pt": "Oxigenador", "receitas": [{"bancada": "small-printer", "desbloqueio": "1800 bytes", "ingredientes": {"aluminum": 1, "ceramic": 1}}]},
+    {"slug": "medium-battery", "nome": "Medium Battery", "nome_pt": "Bateria média", "receitas": [{"bancada": "small-printer", "desbloqueio": "3750 bytes", "ingredientes": {"lithium": 1, "zinc": 1}}]},
+    {"slug": "large-solar-panel", "nome": "Large Solar Panel", "nome_pt": "Painel solar grande", "receitas": [{"bancada": "medium-printer", "desbloqueio": "4000 bytes", "ingredientes": {"aluminum-alloy": 1, "glass": 1, "copper": 1}}]},
+    {"slug": "medium-rover", "nome": "Medium Rover", "nome_pt": "Rover médio", "receitas": [{"bancada": "medium-printer", "desbloqueio": "3750 bytes", "ingredientes": {"plastic": 2, "rubber": 1}}]},
+    {"slug": "small-shuttle", "nome": "Small Shuttle", "nome_pt": "Nave pequena", "receitas": [{"bancada": "large-printer", "desbloqueio": "1500 bytes", "ingredientes": {"aluminum": 2}}]}
+  ]
+}
