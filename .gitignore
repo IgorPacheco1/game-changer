@@ -1,0 +1,14 @@
+target/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Segredos: o token do Discord nunca vai para o GitHub
+.env
+
+# Banco local
+*.db
+*.db-journal
