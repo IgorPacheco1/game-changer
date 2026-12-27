@@ -1,0 +1,42 @@
+{
+  "slug": "core-keeper",
+  "nome": "Core Keeper",
+  "fontes": ["https://core-keeper.fandom.com/wiki/Basic_Workbench", "https://core-keeper.fandom.com/wiki/Tin_Workbench", "https://core-keeper.fandom.com/wiki/Iron_Workbench", "https://core-keeper.fandom.com/wiki/Crafting"],
+  "itens": [
+    {"slug": "wood", "nome": "Wood", "nome_pt": "Madeira", "onde_achar": "Raízes de árvore perto da base inicial; dá para plantar"},
+    {"slug": "dirt-block", "nome": "Dirt Block", "nome_pt": "Bloco de terra", "onde_achar": "Paredes de terra do bioma inicial"},
+    {"slug": "fiber", "nome": "Fiber", "nome_pt": "Fibra", "onde_achar": null},
+    {"slug": "slime", "nome": "Slime", "nome_pt": "Gosma", "onde_achar": null},
+    {"slug": "copper-ore", "nome": "Copper Ore", "nome_pt": "Minério de cobre", "onde_achar": "Bioma de terra, em volta do Núcleo"},
+    {"slug": "tin-ore", "nome": "Tin Ore", "nome_pt": "Minério de estanho", "onde_achar": "Cavernas de Argila (Clay Caves)"},
+    {"slug": "iron-ore", "nome": "Iron Ore", "nome_pt": "Minério de ferro", "onde_achar": "Ruínas Esquecidas (Forgotten Ruins), nas paredes de pedra"},
+    {"slug": "gold-ore", "nome": "Gold Ore", "nome_pt": "Minério de ouro", "onde_achar": "Todos os biomas, em veios pequenos"},
+    {"slug": "scarlet-ore", "nome": "Scarlet Ore", "nome_pt": "Minério escarlate", "onde_achar": null},
+
+    {"slug": "copper-bar", "nome": "Copper Bar", "nome_pt": "Barra de cobre", "receitas": [{"bancada": "furnace", "tempo_seg": 7, "ingredientes": {"copper-ore": 1}}]},
+    {"slug": "tin-bar", "nome": "Tin Bar", "nome_pt": "Barra de estanho", "receitas": [{"bancada": "furnace", "tempo_seg": 12, "ingredientes": {"tin-ore": 1}}]},
+    {"slug": "iron-bar", "nome": "Iron Bar", "nome_pt": "Barra de ferro", "receitas": [{"bancada": "furnace", "tempo_seg": 17, "ingredientes": {"iron-ore": 1}}]},
+    {"slug": "gold-bar", "nome": "Gold Bar", "nome_pt": "Barra de ouro", "receitas": [{"bancada": "smelter-kiln", "tempo_seg": 22, "ingredientes": {"gold-ore": 1}}]},
+    {"slug": "scarlet-bar", "nome": "Scarlet Bar", "nome_pt": "Barra escarlate", "receitas": [{"bancada": "smelter-kiln", "tempo_seg": 27, "ingredientes": {"scarlet-ore": 1}}]},
+
+    {"slug": "basic-workbench", "nome": "Basic Workbench", "nome_pt": "Bancada básica", "receitas": [{"bancada": null, "ingredientes": {"wood": 8}}]},
+    {"slug": "furnace", "nome": "Furnace", "nome_pt": "Fornalha", "receitas": [{"bancada": "basic-workbench", "ingredientes": {"dirt-block": 20}}]},
+    {"slug": "copper-workbench", "nome": "Copper Workbench", "nome_pt": "Bancada de cobre", "receitas": [{"bancada": "basic-workbench", "ingredientes": {"wood": 8, "copper-bar": 6}}]},
+    {"slug": "cooking-pot", "nome": "Cooking Pot", "nome_pt": "Panela", "receitas": [{"bancada": "basic-workbench", "ingredientes": {"wood": 2, "copper-bar": 4}}]},
+    {"slug": "watering-can", "nome": "Watering Can", "nome_pt": "Regador", "receitas": [{"bancada": "basic-workbench", "ingredientes": {"copper-bar": 4}}]},
+    {"slug": "salvage-and-repair-station", "nome": "Salvage and Repair Station", "nome_pt": "Estação de reparo e reciclagem", "receitas": [{"bancada": "basic-workbench", "ingredientes": {"wood": 5, "copper-bar": 5}}]},
+    {"slug": "wood-floor", "nome": "Wood Floor", "nome_pt": "Piso de madeira", "receitas": [{"bancada": "basic-workbench", "rende": 2, "ingredientes": {"wood": 1}}]},
+
+    {"slug": "tin-workbench", "nome": "Tin Workbench", "nome_pt": "Bancada de estanho", "receitas": [{"bancada": "copper-workbench", "ingredientes": {"wood": 10, "copper-bar": 6, "tin-bar": 10}}]},
+    {"slug": "tin-pickaxe", "nome": "Tin Pickaxe", "nome_pt": "Picareta de estanho", "receitas": [{"bancada": "tin-workbench", "ingredientes": {"wood": 4, "tin-bar": 3}}]},
+    {"slug": "tin-anvil", "nome": "Tin Anvil", "nome_pt": "Bigorna de estanho", "receitas": [{"bancada": "tin-workbench", "ingredientes": {"tin-bar": 8}}]},
+    {"slug": "explorer-backpack", "nome": "Explorer Backpack", "nome_pt": "Mochila de explorador", "receitas": [{"bancada": "tin-workbench", "ingredientes": {"tin-bar": 5, "fiber": 10}}]},
+    {"slug": "alchemists-table", "nome": "Alchemist's Table", "nome_pt": "Mesa de alquimista", "receitas": [{"bancada": "tin-workbench", "ingredientes": {"wood": 8, "slime": 8, "tin-bar": 5}}]},
+
+    {"slug": "iron-workbench", "nome": "Iron Workbench", "nome_pt": "Bancada de ferro", "receitas": [{"bancada": "tin-workbench", "ingredientes": {"wood": 10, "tin-bar": 10, "iron-bar": 15}}]},
+    {"slug": "iron-pickaxe", "nome": "Iron Pickaxe", "nome_pt": "Picareta de ferro", "receitas": [{"bancada": "iron-workbench", "ingredientes": {"wood": 4, "iron-bar": 4, "gold-bar": 1}}]},
+    {"slug": "iron-anvil", "nome": "Iron Anvil", "nome_pt": "Bigorna de ferro", "receitas": [{"bancada": "iron-workbench", "ingredientes": {"iron-bar": 10}}]},
+    {"slug": "smelter-kiln", "nome": "Smelter Kiln", "nome_pt": "Forno de fundição", "receitas": [{"bancada": "iron-workbench", "ingredientes": {"tin-bar": 5, "iron-bar": 5}}]},
+    {"slug": "scarlet-workbench", "nome": "Scarlet Workbench", "nome_pt": "Bancada escarlate", "receitas": [{"bancada": "iron-workbench", "ingredientes": {"tin-bar": 10, "iron-bar": 15, "scarlet-bar": 20}}]}
+  ]
+}
