@@ -21,7 +21,7 @@ Bot de Discord em português que reúne, em um lugar só, receitas de crafting e
 | Astroneer | 34 | 23 |
 | Core Keeper | 31 | 22 |
 
-Para adicionar um jogo, crie um arquivo JSON em `src/main/resources/jogos`. O formato está em [docs/adicionar-jogo.md](docs/adicionar-jogo.md).
+
 
 ## Tecnologias
 
@@ -43,8 +43,6 @@ Você precisa do JDK 21. O Maven é baixado sozinho na primeira vez.
 ./mvnw verify       # Linux e macOS
 .\mvnw.cmd verify   # Windows (PowerShell)
 ```
-
-O fluxo de branches, commits e pull requests está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Fonte dos dados
 
