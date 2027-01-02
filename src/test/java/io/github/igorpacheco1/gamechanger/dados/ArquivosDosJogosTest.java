@@ -62,6 +62,14 @@ class ArquivosDosJogosTest {
             erros.add(nomeArquivo + ": nenhum item cadastrado");
         }
 
+        boolean exemploTemReceita = false;
+        for (JsonNode item : jogo.path("itens")) {
+            exemploTemReceita |= item.path("slug").equals(jogo.path("exemplo")) && !item.path("receitas").isEmpty();
+        }
+        if (!exemploTemReceita) {
+            erros.add(nomeArquivo + ": o exemplo deve ser um item com receita");
+        }
+
         for (JsonNode item : jogo.path("itens")) {
             for (JsonNode receita : item.path("receitas")) {
                 validarReceita(nomeArquivo + ": " + item.path("slug").asText(), receita, slugs, erros);

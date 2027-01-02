@@ -25,7 +25,7 @@ public final class BuscaDeItens {
         return normalizar(item.nomePt()).startsWith(procurado) || normalizar(item.nome()).startsWith(procurado);
     }
 
-    private static String normalizar(String texto) {
+    static String normalizar(String texto) {
         return Normalizer.normalize(texto.strip(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT);

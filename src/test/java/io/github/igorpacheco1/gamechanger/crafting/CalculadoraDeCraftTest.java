@@ -73,6 +73,30 @@ class CalculadoraDeCraftTest {
     }
 
     @Test
+    void descontaOQueAPessoaJaTem() {
+        Jogo jogo = jogo(
+                materia("minerio"),
+                materia("madeira"),
+                item("barra", 1, Map.of("minerio", 1)),
+                item("picareta", 1, Map.of("barra", 4, "madeira", 4)));
+
+        Craft falta = CalculadoraDeCraft.calcular(jogo, "picareta", 1, Map.of("madeira", 10L, "barra", 3L));
+
+        assertEquals(Map.of(jogo.item("minerio"), 1L), falta.materiaPrima());
+        assertEquals(List.of("barra", "picareta"), falta.etapas().stream().map(e -> e.item().slug()).toList());
+    }
+
+    @Test
+    void quemTemTudoSoPrecisaMontar() {
+        Jogo jogo = jogo(materia("madeira"), item("tabua", 1, Map.of("madeira", 1)), item("porta", 1, Map.of("tabua", 2)));
+
+        Craft falta = CalculadoraDeCraft.calcular(jogo, "porta", 1, Map.of("tabua", 2L));
+
+        assertEquals(Map.of(), falta.materiaPrima());
+        assertEquals(List.of("porta"), falta.etapas().stream().map(e -> e.item().slug()).toList());
+    }
+
+    @Test
     void recusaReceitaCircular() {
         Jogo jogo = jogo(item("a", 1, Map.of("b", 1)), item("b", 1, Map.of("a", 1)));
 
@@ -93,7 +117,7 @@ class CalculadoraDeCraftTest {
     }
 
     private static Jogo jogo(Item... itens) {
-        return new Jogo("teste", "Teste", "🎮", "#FFFFFF", List.of(), List.of(itens));
+        return new Jogo("teste", "Teste", "🎮", "#FFFFFF", null, List.of(), List.of(itens));
     }
 
     private static Item materia(String slug) {
