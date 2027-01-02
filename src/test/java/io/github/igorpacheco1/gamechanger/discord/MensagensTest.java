@@ -8,6 +8,7 @@ import io.github.igorpacheco1.gamechanger.crafting.Item;
 import io.github.igorpacheco1.gamechanger.crafting.Jogo;
 import io.github.igorpacheco1.gamechanger.crafting.Receita;
 import io.github.igorpacheco1.gamechanger.dados.LeitorDeJogos;
+import io.github.igorpacheco1.gamechanger.dados.Recursos;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,8 @@ class MensagensTest {
     private static final Jogo CORE_KEEPER = LeitorDeJogos.ler("core-keeper");
     private static final List<Jogo> JOGOS = List.of(ASTRONEER, CORE_KEEPER);
 
+    private static final List<ComandoDeJogo> DO_JOGO = ComandoDeJogo.todos(JOGOS, new Icones());
+
     /** Jogo pequeno, para o teste não mudar quando os dados mudarem. */
     private static final Jogo MINI = new Jogo("mini", "Mini", "🎮", "#FFFFFF", "barra", List.of("https://exemplo.com/wiki"), List.of(
             new Item("minerio", "Ore", "Minério", "Nas paredes de pedra", List.of()),
@@ -37,7 +40,7 @@ class MensagensTest {
             new Item("bigorna", "Anvil", "Bigorna", null, List.of(
                     receita(null, null, "barra", 2, "gosma", 1), receita("fornalha", null, "barra", 3)))));
 
-    private final Mensagens mensagens = new Mensagens(new Icones(), new Atalhos());
+    private final Mensagens mensagens = new Mensagens(new Icones(), new Atalhos(), DO_JOGO);
 
     @Test
     void aTrocaMostraOsDoisJogosAImagemEACor() {
@@ -119,8 +122,10 @@ class MensagensTest {
     @Test
     void ajudaEnsinaTodosOsComandosComExemploDoJogo() {
         String ajuda = texto(mensagens.ajuda(JOGOS, CORE_KEEPER));
+        var doCoreKeeper = DO_JOGO.stream().filter(comando -> comando.jogo().equals(CORE_KEEPER)).toList();
 
-        for (var comando : Comandos.definicoes()) {
+        assertFalse(ajuda.contains("/planeta"), ajuda);
+        for (var comando : Comandos.definicoes(doCoreKeeper)) {
             assertTrue(comando.getName().equals("ajuda") || ajuda.contains("### /" + comando.getName()), ajuda);
         }
         assertTrue(ajuda.contains("`/craft item: Picareta de ferro`"), ajuda);
@@ -190,12 +195,65 @@ class MensagensTest {
     @Test
     void osNomesDosIconesSaoAceitosPeloDiscord() {
         for (Jogo jogo : LeitorDeJogos.lerTodos()) {
-            for (var item : jogo.itens()) {
-                if (Imagens.icone(jogo, item).isPresent()) {
-                    assertTrue(Icones.nome(jogo, item).matches("\\w{2,32}"), Icones.nome(jogo, item));
-                }
+            var icones = Recursos.listar("/imagens/icones/" + jogo.slug(), ".png");
+            assertFalse(icones.isEmpty());
+            for (String slug : icones) {
+                assertTrue(Icones.nome(jogo, slug).matches("\\w{2,32}"), Icones.nome(jogo, slug));
             }
         }
+    }
+
+    @Test
+    void todoComandoProprioCabeNosLimitesETemImagem() {
+        for (var comando : DO_JOGO) {
+            assertTrue(comando.comSlug(comando.exemplo()).isPresent(), comando.nome());
+            for (var opcao : comando.opcoes()) {
+                var resposta = comando.responder(opcao, 1000);
+                conferir(resposta);
+                // 50 é o tamanho aproximado de um ícone no texto.
+                assertTrue(texto(resposta).length() + 50 * 30 <= 4000, opcao.nome());
+                conferir(mensagens.outroJogo(comando, opcao, 1000, null));
+                boolean semImagem = List.of("troca", "cozinhar").contains(comando.nome())
+                        || opcao.slug().equals("aeoluz") && comando.nome().equals("energia");
+                assertEquals(!semImagem, resposta.getComponents().getFirst() instanceof MediaGallery, opcao.nome());
+            }
+        }
+    }
+
+    @Test
+    void comandoDeOutroJogoOfereceTrocar() {
+        var chefe = DO_JOGO.stream().filter(c -> c.nome().equals("chefe")).findFirst().orElseThrow();
+        var resposta = mensagens.outroJogo(chefe, chefe.comSlug("ghorm").orElseThrow(), 1, ASTRONEER);
+
+        assertTrue(texto(resposta).contains("## /chefe é do Core Keeper\nSeu jogo ativo é Astroneer."));
+        assertEquals(List.of("trocar:chefe:ghorm:1", "ficar"), botoes(resposta).stream().map(Button::getCustomId).toList());
+    }
+
+    @Test
+    void aTelaDoJogoMostraSoOsComandosDele() {
+        String tela = texto(mensagens.jogoAtual(ASTRONEER, JOGOS));
+
+        assertTrue(tela.contains("### Só neste jogo\n- /planeta: "), tela);
+        assertFalse(tela.contains("/chefe"), tela);
+    }
+
+    @Test
+    void trocaMostraOPrecoEASobra() {
+        String troca = responder("troca", "quartz", 5);
+
+        assertTrue(troca.startsWith("## 5x Quartzo: 3 sucatas\nNa Plataforma de troca.\nA troca entrega 6, então vai sobrar 1."), troca);
+    }
+
+    @Test
+    void minerarAvisaQueAContaNaoTemBonus() {
+        assertTrue(responder("minerar", "stone", 1).contains("cai de 11 para 9"));
+        assertTrue(responder("minerar", "fossil", 1).contains("Nenhuma picareta quebra sem bônus."));
+        assertTrue(responder("minerar", "fossil", 1).contains("só o dano da picareta"));
+    }
+
+    private static String responder(String nome, String opcao, int quantidade) {
+        var comando = DO_JOGO.stream().filter(c -> c.nome().equals(nome)).findFirst().orElseThrow();
+        return texto(comando.responder(comando.comSlug(opcao).orElseThrow(), quantidade));
     }
 
     private static Receita receita(String bancada, Integer tempoSeg, Object... ingredientes) {

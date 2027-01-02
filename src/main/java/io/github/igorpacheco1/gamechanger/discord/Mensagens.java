@@ -9,9 +9,11 @@ import io.github.igorpacheco1.gamechanger.crafting.Jogo;
 import io.github.igorpacheco1.gamechanger.crafting.Receita;
 import java.awt.Color;
 import java.net.URI;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -42,6 +44,7 @@ final class Mensagens {
     static final String BOTAO_ITEM = "item";
     static final String BOTAO_FALTA = "falta";
     static final String BOTAO_ONDE_ACHAR = "onde";
+    static final String BOTAO_FICAR = "ficar";
     static final String CAMPO_TENHO = "tenho";
 
     private static final String PRIVACIDADE =
@@ -51,10 +54,12 @@ final class Mensagens {
 
     private final Icones icones;
     private final Atalhos atalhos;
+    private final List<ComandoDeJogo> comandos;
 
-    Mensagens(Icones icones, Atalhos atalhos) {
+    Mensagens(Icones icones, Atalhos atalhos, List<ComandoDeJogo> comandos) {
         this.icones = icones;
         this.atalhos = atalhos;
+        this.comandos = comandos;
     }
 
     /** @param atual null se a pessoa ainda não escolheu um jogo */
@@ -67,6 +72,7 @@ final class Mensagens {
             partes.add(TextDisplay.of(ajudaDoJogo("")));
             partes.add(TextDisplay.of(ajudaDoCraft("")));
             partes.add(TextDisplay.of(ajudaDoItem("")));
+            partes.add(TextDisplay.of("Cada jogo também tem comandos só dele. Escolha um jogo para ver."));
             partes.add(ActionRow.of(Button.link(PRIVACIDADE, "Privacidade")));
             return Container.of(partes);
         }
@@ -84,11 +90,48 @@ final class Mensagens {
         partes.add(Section.of(
                 Button.secondary(new Pedido(BOTAO_ITEM, atual, ingrediente, 1).id(), "Ver exemplo"),
                 TextDisplay.of(ajudaDoItem("\nExemplo: `/item item: " + ingrediente.nomePt() + "`"))));
+        List<ComandoDeJogo> proprios = comandosDe(atual);
+        if (!proprios.isEmpty()) {
+            partes.add(Separator.createDivider(Separator.Spacing.SMALL));
+            proprios.forEach(comando -> partes.add(ajudaDoComando(comando)));
+        }
         partes.add(Separator.createDivider(Separator.Spacing.SMALL));
         partes.add(TextDisplay.of("-# Comece a escrever o nome do item e escolha uma sugestão. Pode ser em português ou em inglês."));
         partes.add(ActionRow.of(
                 Button.link(PRIVACIDADE, "Privacidade"), Button.secondary(BOTAO_APAGAR, "Apagar meus dados")));
         return Container.of(partes).withAccentColor(Color.decode(atual.cor()));
+    }
+
+    private List<ComandoDeJogo> comandosDe(Jogo jogo) {
+        return comandos.stream().filter(comando -> comando.jogo().equals(jogo)).toList();
+    }
+
+    private Section ajudaDoComando(ComandoDeJogo comando) {
+        String exemplo = comando.comSlug(comando.exemplo()).orElseThrow().nome();
+        return Section.of(
+                ComandoDeJogo.botao(comando.nome(), comando.exemplo(), "Ver exemplo"),
+                TextDisplay.of("### %s\n%s.\nExemplo: `/%s %s: %s`".formatted(
+                        atalhos.de(comando.nome()), comando.descricao(), comando.nome(), comando.parametro(), exemplo)));
+    }
+
+    /** @param atual null se a pessoa ainda não escolheu um jogo */
+    Container outroJogo(ComandoDeJogo comando, ComandoDeJogo.Opcao opcao, int quantidade, Jogo atual) {
+        String trocar = ComandoDeJogo.id(
+                ComandoDeJogo.BOTAO_TROCAR_E_VER, comando.nome(), opcao.slug(), quantidade);
+        List<Button> botoes = new ArrayList<>();
+        botoes.add(Button.primary(trocar, (atual == null ? "Escolher " : "Trocar para ") + comando.jogo().nome()));
+        if (atual != null) {
+            botoes.add(Button.secondary(BOTAO_FICAR, "Ficar em " + atual.nome()));
+        }
+        return Container.of(
+                        TextDisplay.of("## /%s é do %s\n%s\nVocê pediu: **%s**.".formatted(
+                                comando.nome(), comando.jogo().nome(),
+                                atual == null
+                                        ? "Você ainda não escolheu um jogo."
+                                        : "Seu jogo ativo é " + atual.nome() + ".",
+                                opcao.nome())),
+                        ActionRow.of(botoes))
+                .withAccentColor(Color.decode(comando.jogo().cor()));
     }
 
     private String ajudaDoJogo(String extra) {
@@ -245,11 +288,15 @@ final class Mensagens {
 
     private Container telaDoJogo(Jogo jogo, List<Jogo> jogos, String titulo, String texto) {
         List<ContainerChildComponent> partes = new ArrayList<>();
-        Imagens.placa(jogo).ifPresent(imagem -> partes.add(MediaGallery.of(
-                MediaGalleryItem.fromFile(FileUpload.fromData(imagem, jogo.slug() + ".png"))
-                        .withDescription(jogo.nome()))));
+        Imagens.placa(jogo).ifPresent(imagem -> partes.add(imagem(imagem, jogo.slug(), jogo.nome())));
         partes.add(TextDisplay.of("## " + titulo + "\n" + texto));
         partes.addAll(botoesDeJogos(jogos, jogo));
+        List<ComandoDeJogo> proprios = comandosDe(jogo);
+        if (!proprios.isEmpty()) {
+            partes.add(TextDisplay.of("### Só neste jogo\n" + proprios.stream()
+                    .map(comando -> "- " + atalhos.de(comando.nome()) + ": " + comando.descricao())
+                    .collect(Collectors.joining("\n"))));
+        }
         partes.add(ActionRow.of(Button.primary(BOTAO_AJUDA, "Como usar o bot")));
         return Container.of(partes).withAccentColor(Color.decode(jogo.cor()));
     }
@@ -266,10 +313,16 @@ final class Mensagens {
         return linhas;
     }
 
+    /** @param descricao lida por quem usa leitor de tela */
+    static MediaGallery imagem(byte[] imagem, String nome, String descricao) {
+        return MediaGallery.of(MediaGalleryItem.fromFile(FileUpload.fromData(imagem, nome + ".png"))
+                .withDescription(descricao));
+    }
+
     /** O título ganha a imagem do item ao lado, se ela existir. */
-    private static ContainerChildComponent titulo(Jogo jogo, Item item, String texto) {
+    static ContainerChildComponent titulo(Jogo jogo, Item item, String texto) {
         TextDisplay titulo = TextDisplay.of(texto);
-        return Imagens.icone(jogo, item)
+        return Imagens.icone(jogo, item.slug())
                 .<ContainerChildComponent>map(imagem -> Section.of(
                         Thumbnail.fromFile(FileUpload.fromData(imagem, item.slug() + ".png"))
                                 .withDescription(item.nomePt()),
@@ -324,7 +377,12 @@ final class Mensagens {
         return ", " + duracao(etapas.stream().mapToLong(e -> e.fabricacoes() * e.receita().tempoSeg()).sum());
     }
 
-    private static String duracao(long total) {
+    /** No formato brasileiro: 8.061 ou 22,4. */
+    static String numero(double valor) {
+        return NumberFormat.getInstance(Locale.of("pt", "BR")).format(valor);
+    }
+
+    static String duracao(long total) {
         long horas = total / 3600;
         long minutos = total % 3600 / 60;
         long segundos = total % 60;
@@ -353,10 +411,16 @@ final class Mensagens {
     }
 
     private static Container doJogo(Jogo jogo, List<ContainerChildComponent> partes) {
-        String fontes = jogo.fontes().stream()
-                .map(fonte -> URI.create(fonte).getHost())
+        return doJogo(jogo, jogo.fontes(), partes);
+    }
+
+    /** Põe a cor do jogo e o rodapé com as fontes. */
+    static Container doJogo(Jogo jogo, List<String> links, List<ContainerChildComponent> partes) {
+        String fontes = links.stream()
+                .map(fonte -> URI.create(fonte).getHost().replaceFirst("^www\\.", ""))
                 .distinct()
-                .collect(Collectors.joining(" e "));
+                .collect(Collectors.joining(", "))
+                .replaceFirst(", ([^,]+)$", " e $1");
         List<ContainerChildComponent> tudo = new ArrayList<>(partes);
         tudo.add(TextDisplay.of("-# %s %s, dados de %s. Troque com /jogo".formatted(jogo.emoji(), jogo.nome(), fontes)));
         return Container.of(tudo).withAccentColor(Color.decode(jogo.cor()));

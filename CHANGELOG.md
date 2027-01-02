@@ -16,3 +16,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Botão "O que falta?" no `/craft`, que desconta o que a pessoa já tem.
 - Política de privacidade, termos de uso e botão para apagar os próprios dados.
 - Lista completa de itens de Astroneer e Core Keeper.
+- Comandos do Astroneer: `/planeta`, `/energia` e `/troca`.
+- Comandos do Core Keeper: `/chefe`, `/minerar` e `/cozinhar`.
+- Troca de jogo direto pela resposta de um comando de outro jogo.
