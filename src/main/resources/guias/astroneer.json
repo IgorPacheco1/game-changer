@@ -1,0 +1,30 @@
+{
+  "fontes": [
+    "https://astroneer.wiki.gg/wiki/Planets",
+    "https://astroneer.wiki.gg/wiki/Solar_Panels",
+    "https://astroneer.wiki.gg/wiki/Trade_Platform"
+  ],
+  "planetas": [
+    {"slug": "sylva", "nome": "Sylva", "tipo": "Terrano", "dificuldade": "fácil", "sol": "médio", "multiplicador_solar": 1, "vento": "médio", "camara": 5, "camara_dica": "3 geradores pequenos", "material_do_motor": "quartz", "gases": {"hydrogen": 75, "nitrogen": 100}, "recursos": {"Superfície": ["compound", "resin", "clay", "ammonium", "graphite", "malachite"], "Cavernas": ["sphalerite"], "Manto": ["quartz", "laterite", "sphalerite", "malachite"]}},
+    {"slug": "desolo", "nome": "Desolo", "tipo": "Lua terrana", "dificuldade": "fácil", "sol": "alto", "multiplicador_solar": 1.5, "vento": "baixo", "camara": 8, "camara_dica": "4 geradores pequenos ou 1 médio", "material_do_motor": "zinc", "gases": {}, "recursos": {"Superfície": ["sphalerite"], "Cavernas": ["wolframite"], "Manto": ["sphalerite"]}, "cuidado": "Gêiseres e Daggeroots na superfície."},
+    {"slug": "calidor", "nome": "Calidor", "tipo": "Árido", "dificuldade": "médio", "sol": "muito alto", "multiplicador_solar": 1.75, "vento": "baixo", "camara": 12, "camara_dica": "2 geradores médios", "material_do_motor": "explosive-powder", "gases": {"hydrogen": 50, "sulfur": 100}, "recursos": {"Superfície": ["wolframite", "malachite"], "Cavernas": ["malachite"], "Manto": ["wolframite", "laterite"]}},
+    {"slug": "vesania", "nome": "Vesania", "tipo": "Exótico", "dificuldade": "médio", "sol": "baixo", "multiplicador_solar": 0.5, "vento": "alto", "camara": 16, "camara_dica": "2 geradores médios", "material_do_motor": "graphene", "gases": {"hydrogen": 100, "argon": 50, "nitrogen": 75}, "recursos": {"Superfície": ["titanite"], "Cavernas": ["lithium"], "Manto": ["titanite"]}, "cuidado": "Popcoral, Lashleaf, Cataplant e Thistlewhip. Leve um pavimentador."},
+    {"slug": "novus", "nome": "Novus", "tipo": "Lua exótica", "dificuldade": "médio", "sol": "alto", "multiplicador_solar": 1.5, "vento": "alto", "camara": 21, "camara_dica": "3 geradores médios", "material_do_motor": "silicone", "gases": {"hydrogen": 25, "methane": 75}, "recursos": {"Superfície": ["lithium"], "Cavernas": ["hematite"], "Manto": ["lithium"]}, "cuidado": "Os gêiseres da superfície estão sempre ativos."},
+    {"slug": "glacio", "nome": "Glacio", "tipo": "Tundra", "dificuldade": "difícil", "sol": "muito baixo", "multiplicador_solar": 0.25, "vento": "muito alto", "camara": 26, "camara_dica": "3 geradores médios", "material_do_motor": "diamond", "gases": {"argon": 100}, "recursos": {"Superfície": ["hematite", "ammonium", "graphite"], "Cavernas": ["titanite"], "Manto": ["hematite"]}, "cuidado": "O Popcoral cresce perto da titanita. Quebrá-lo de perto pode matar."},
+    {"slug": "atrox", "nome": "Atrox", "tipo": "Radioativo", "dificuldade": "muito difícil", "sol": "baixo", "multiplicador_solar": 0.5, "vento": "baixo", "camara": 30, "camara_dica": "3 geradores médios e alguns pequenos, ou 3 QT-RTGs", "material_do_motor": "hydrogen", "gases": {"helium": 25, "methane": 100, "nitrogen": 50, "sulfur": 75}, "recursos": {}, "cuidado": "Attactus, Spewflowers e Wheezeweeds. O terreno é ruim para rover."},
+    {"slug": "aeoluz", "nome": "Aeoluz", "tipo": "Falha", "dificuldade": "dificuldade variada", "sol": "médio a baixo", "vento": "médio", "camara": 5, "gases": {"hydrogen": 100, "argon": 100, "methane": 100, "nitrogen": 100, "sulfur": 100, "helium": 100}, "recursos": {"Boolean Fields": ["resin", "compound", "quartz", "laterite"], "Aggregate Hills": ["laterite", "sphalerite", "compound", "resin"], "Cyber Canyon": ["clay", "graphite", "compound", "resin", "wolframite"], "Alpha Storm Peaks": ["malachite", "laterite", "clay", "compound", "resin"], "Delta Storm Peaks": ["titanite", "ammonium", "quartz", "resin", "compound"], "Zeta Storm Peaks": ["laterite", "hematite", "lithium", "resin", "compound"], "The Nucleus": ["ammonium", "graphite", "astronium", "titanite"]}, "dlc": "Glitchwalkers"}
+  ],
+  "paineis": [
+    {"item": "small-solar", "rende": 1},
+    {"item": "medium-solar-panel", "rende": 4},
+    {"item": "large-solar-panel", "rende": 8},
+    {"item": "solar-array", "rende": 14}
+  ],
+  "trocas": [
+    {"sucata": 1, "recebe": 2, "itens": ["compound", "resin", "organic", "clay", "quartz", "graphite", "sphalerite"]},
+    {"sucata": 1, "recebe": 1, "itens": ["ammonium", "laterite", "malachite"]},
+    {"sucata": 3, "recebe": 2, "itens": ["wolframite", "hematite"]},
+    {"sucata": 2, "recebe": 1, "itens": ["titanite"]},
+    {"sucata": 4, "recebe": 1, "itens": ["lithium"]}
+  ]
+}
