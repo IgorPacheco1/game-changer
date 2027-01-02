@@ -1,6 +1,5 @@
 package io.github.igorpacheco1.gamechanger.discord;
 
-import io.github.igorpacheco1.gamechanger.crafting.Item;
 import io.github.igorpacheco1.gamechanger.crafting.Jogo;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,8 +15,13 @@ final class Imagens {
         return ler("placas/" + jogo.slug());
     }
 
-    static Optional<byte[]> icone(Jogo jogo, Item item) {
-        return ler("icones/" + jogo.slug() + "/" + item.slug());
+    static Optional<byte[]> icone(Jogo jogo, String slug) {
+        return ler("icones/" + jogo.slug() + "/" + slug);
+    }
+
+    /** Imagem da resposta de um comando próprio de um jogo. */
+    static Optional<byte[]> guia(String comando, String opcao) {
+        return ler("guias/" + comando + "/" + opcao);
     }
 
     private static Optional<byte[]> ler(String nome) {

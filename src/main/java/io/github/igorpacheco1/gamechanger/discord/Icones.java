@@ -2,9 +2,9 @@ package io.github.igorpacheco1.gamechanger.discord;
 
 import io.github.igorpacheco1.gamechanger.crafting.Item;
 import io.github.igorpacheco1.gamechanger.crafting.Jogo;
+import io.github.igorpacheco1.gamechanger.dados.Recursos;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Icon;
@@ -22,11 +22,11 @@ final class Icones {
                 emojis.put(emoji.getName(), emoji.getFormatted());
             }
             for (Jogo jogo : jogos) {
-                for (Item item : jogo.itens()) {
-                    String nome = nome(jogo, item);
-                    Optional<byte[]> imagem = Imagens.icone(jogo, item);
-                    if (imagem.isPresent() && !emojis.containsKey(nome)) {
-                        var emoji = bot.createApplicationEmoji(nome, Icon.from(imagem.get())).complete();
+                for (String slug : Recursos.listar("/imagens/icones/" + jogo.slug(), ".png")) {
+                    String nome = nome(jogo, slug);
+                    if (!emojis.containsKey(nome)) {
+                        var imagem = Icon.from(Imagens.icone(jogo, slug).orElseThrow());
+                        var emoji = bot.createApplicationEmoji(nome, imagem).complete();
                         emojis.put(nome, emoji.getFormatted());
                     }
                 }
@@ -38,12 +38,16 @@ final class Icones {
 
     /** Ícone seguido de espaço, ou texto vazio se o item não tiver ícone. */
     String de(Jogo jogo, Item item) {
-        String emoji = emojis.get(nome(jogo, item));
+        return de(jogo, item.slug());
+    }
+
+    String de(Jogo jogo, String slug) {
+        String emoji = emojis.get(nome(jogo, slug));
         return emoji == null ? "" : emoji + " ";
     }
 
     /** O Discord só aceita letras, números e sublinhado. */
-    static String nome(Jogo jogo, Item item) {
-        return (jogo.slug() + "_" + item.slug()).replace('-', '_');
+    static String nome(Jogo jogo, String slug) {
+        return (jogo.slug() + "_" + slug).replace('-', '_');
     }
 }

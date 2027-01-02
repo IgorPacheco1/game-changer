@@ -15,12 +15,14 @@ import org.junit.jupiter.api.Test;
 class ComandosTest {
 
     private static final Jogo CORE_KEEPER = LeitorDeJogos.ler("core-keeper");
+    private static final List<ComandoDeJogo> DO_JOGO =
+            ComandoDeJogo.todos(List.of(LeitorDeJogos.ler("astroneer"), CORE_KEEPER), new Icones());
 
     @Test
     void registraOsComandos() {
         assertEquals(
-                List.of("ajuda", "jogo", "craft", "item"),
-                Comandos.definicoes().stream().map(SlashCommandData::getName).toList());
+                List.of("ajuda", "jogo", "craft", "item", "planeta", "energia", "troca", "chefe", "minerar", "cozinhar"),
+                Comandos.definicoes(DO_JOGO).stream().map(SlashCommandData::getName).toList());
     }
 
     @Test
@@ -58,6 +60,33 @@ class ComandosTest {
         assertEquals("iron-pickaxe", slug("picareta de ferro"));
         assertEquals("", slug("não existe"));
         assertEquals("", slug(" "));
+    }
+
+    @Test
+    void comandoProprioEncontraPeloSlugPeloNomeESemAcento() {
+        assertEquals("ra-akar", opcao("chefe", "ra-akar"));
+        assertEquals("glurch", opcao("chefe", "glurch"));
+        assertEquals("lava-rock", opcao("minerar", "ROCHA"));
+        assertEquals("lithium", opcao("troca", "litio"));
+        assertEquals("", opcao("chefe", " "));
+        assertEquals("", opcao("chefe", "não existe"));
+    }
+
+    @Test
+    void botaoDeComandoProprioLevaAOpcaoEAQuantidade() {
+        var consulta = Comandos.Consulta.ler("ver:troca:lithium:5", DO_JOGO).orElseThrow();
+
+        assertEquals("troca", consulta.comando().nome());
+        assertEquals("lithium", consulta.opcao().slug());
+        assertEquals(5, consulta.quantidade());
+        assertTrue(Comandos.Consulta.ler("ver:troca:nao-existe:5", DO_JOGO).isEmpty());
+        assertTrue(Comandos.Consulta.ler("ver:antigo:lithium:5", DO_JOGO).isEmpty());
+        assertTrue(Comandos.Consulta.ler("", DO_JOGO).isEmpty());
+    }
+
+    private static String opcao(String comando, String texto) {
+        return DO_JOGO.stream().filter(c -> c.nome().equals(comando)).findFirst().orElseThrow()
+                .encontrar(texto).map(ComandoDeJogo.Opcao::slug).orElse("");
     }
 
     private static String slug(String texto) {

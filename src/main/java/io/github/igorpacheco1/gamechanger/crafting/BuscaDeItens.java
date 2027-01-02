@@ -30,7 +30,8 @@ public final class BuscaDeItens {
         return normalizar(item.nomePt()).startsWith(procurado) || normalizar(item.nome()).startsWith(procurado);
     }
 
-    static String normalizar(String texto) {
+    /** Tira acentos, maiúsculas e espaços das pontas. */
+    public static String normalizar(String texto) {
         return Normalizer.normalize(texto.strip(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT);

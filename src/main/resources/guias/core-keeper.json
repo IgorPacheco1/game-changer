@@ -1,0 +1,88 @@
+{
+  "fontes_dos_chefes": [
+    "https://corekeeper.atma.gg/en/Bosses",
+    "https://core-keeper.fandom.com/wiki/Ghorm_the_Devourer",
+    "https://www.pcgamer.com/core-keeper-bosses-guide",
+    "https://www.bisecthosting.com/blog/core-keeper-bosses-list-locations-ghorm-raakar-slime-morpha"
+  ],
+  "fontes": [
+    "https://corekeeper.atma.gg/en/Mining",
+    "https://corekeeper.atma.gg/en/Cooking"
+  ],
+  "chefes": [
+    {"slug": "glurch", "nome": "Glurch the Abominous Mass", "vida": {"normal": 2459}, "lugar": "No Subterrâneo, perto do começo", "distancia": 65, "tatica": ["Limpe a gosma do chão com a pá.", "Bata logo depois que ele aterrissar e recue.", "Com 30% da vida, ele ataca mais forte."], "invocacao": "Giant Slime Summoning Idol"},
+    {"slug": "ghorm", "nome": "Ghorm the Devourer", "vida": {"casual": 4030, "normal": 8061, "dificil": 12092}, "lugar": "Nas Cavernas de Argila e Ruínas Esquecidas, em um túnel que dá a volta no Núcleo", "distancia": 200, "tatica": ["Monte de 50 a 150 armadilhas de espinhos no túnel. Ele passa por cima.", "Com menos de 80% da vida, ele sai do túnel e vai atrás de você.", "Lute longe da base."], "solta": "Chifre de Ghorm, baú, mochila, Ídolo Misterioso e de 20 a 30 carnes de larva", "preparar": {"item": "spike-trap", "quantidade": 50}, "invocacao": "Ghorm Summoning Idol"},
+    {"slug": "hive-mother", "nome": "The Hive Mother", "vida": {"normal": 24671}, "lugar": "Na Colmeia de Larvas", "distancia": 330, "tatica": ["Ela só ataca depois de você.", "Abra um túnel estreito com armadilhas e atire de lá, ou feche os cinco pontos de onde saem as larvas."], "invocacao": "Hive Mother Summoning Idol"},
+    {"slug": "malugaz", "nome": "Malugaz the Corrupted", "vida": {"normal": 14513}, "lugar": "Nas Ruínas Esquecidas", "distancia": 300, "tatica": ["São duas fases.", "Não saia da sala: isso devolve a vida dele.", "É opcional para a história."], "invocacao": "Skull of the Corrupted Shaman", "como_invocar": "Junte 10 fragmentos de crânio, monte o crânio e ponha na runa."},
+    {"slug": "king-slime", "nome": "King Slime", "vida": {"normal": 24188}, "lugar": "Não tem lugar fixo: use a runa de Glurch, Ivy ou Morpha", "tatica": ["Ele chama Royal Slimes enquanto perde vida."], "invocacao": "Crown Summoning Idol"},
+    {"slug": "azeos", "nome": "Azeos the Sky Titan", "vida": {"normal": 31813}, "lugar": "Na Natureza de Azeos", "distancia": 550, "tatica": ["Bloqueie os raios com escudo.", "Quebre rápido os cristais azuis, que devolvem a vida dele. Uma bomba resolve cada um."], "invocacao": "Objeto grande e brilhante", "item_de_invocacao": "large-shiny-glimmering-object"},
+    {"slug": "ivy", "nome": "Ivy the Poisonous Mass", "vida": {"normal": 39155}, "lugar": "Na Natureza de Azeos", "distancia_incerta": "As fontes não concordam: 600 ou 900 blocos do Núcleo", "tatica": ["O veneno corta 75% da cura por 30 segundos. O colar Remedaisy protege.", "Desvie dos círculos vermelhos."], "invocacao": "Giant Slime Summoning Idol"},
+    {"slug": "omoroth", "nome": "Omoroth the Sea Titan", "vida": {"normal": 90772}, "lugar": "No Mar Submerso", "distancia": 650, "tatica": ["Use a isca em um redemoinho.", "Derrube os tentáculos antes."], "invocacao": "Isca de especialista", "item_de_invocacao": "expert-lure"},
+    {"slug": "morpha", "nome": "Morpha the Aquatic Mass", "vida": {"normal": 84551}, "lugar": "No Mar Submerso", "distancia_incerta": "As fontes não concordam: 700 ou 1.400 blocos do Núcleo", "tatica": ["Mesmo padrão de Glurch e Ivy, com mais vida e dano."], "invocacao": "Giant Slime Summoning Idol"},
+    {"slug": "ra-akar", "nome": "Ra-Akar the Sand Titan", "vida": {"normal": 160799}, "lugar": "No Deserto do Começo", "distancia": 600, "tatica": ["Ponha o Thumper no meio da toca.", "Ele cava pela arena, cria redemoinhos de areia e chama escaravelhos."], "invocacao": "Thumper", "item_de_invocacao": "thumper"},
+    {"slug": "igneous", "nome": "Igneous the Molten Mass", "vida": {"normal": 160799}, "lugar": "Na Pedreira Derretida", "distancia_incerta": "As fontes não concordam: 650 ou 1.400 blocos do Núcleo", "tatica": ["Siga o tremor da tela para achar.", "Tem poucos ataques, mas encostar nele machuca muito."], "invocacao": "Giant Slime Summoning Idol"},
+    {"slug": "druidra", "nome": "Druidra the Wild Titan", "vida": {"normal": 136992}, "lugar": "Na Natureza de Azeos, sem ponto fixo", "tatica": [], "invocacao": "Órgão de vento dos ermos", "item_de_invocacao": "wind-organ-of-wilderness"},
+    {"slug": "crydra", "nome": "Crydra the Ice Titan", "vida": {"normal": 136992}, "lugar": "No Mar Submerso, sem ponto fixo", "tatica": [], "invocacao": "Órgão de vento do gelo", "item_de_invocacao": "wind-organ-of-ice"},
+    {"slug": "pyrdra", "nome": "Pyrdra the Fire Titan", "vida": {"normal": 136992}, "lugar": "No Deserto do Começo, sem ponto fixo", "tatica": [], "invocacao": "Órgão de vento do fogo", "item_de_invocacao": "wind-organ-of-fire"},
+    {"slug": "nimruza", "nome": "Nimruza, Queen of the Burrowed Sands", "vida": {"normal": 228320}, "lugar": "No Oásis, no Deserto do Começo", "tatica": [], "invocacao": "Seiva corrompida", "item_de_invocacao": "corrupted-sap"},
+    {"slug": "urschleim", "nome": "Urschleim", "vida": {"normal": 249826}, "lugar": "Na Passagem, andando em círculo", "distancia": 1250, "tatica": [], "invocacao": "Célula de gosma primordial", "item_de_invocacao": "primeval-slime-cell"},
+    {"slug": "core-commander", "nome": "Core Commander", "vida": {"normal": 465385}, "lugar": "No Deserto do Começo, no meteorito de cristal", "distancia": 1200, "tatica": [], "invocacao": "Core Commander Summoning Idol"},
+    {"slug": "sahabar", "nome": "S.A.H.A.B.A.R.", "vida": {"normal": 202179}, "lugar": "No Alcance do Quebrador", "distancia": 1450, "tatica": [], "invocacao": "Sobrecarga profana", "item_de_invocacao": "profane-override"},
+    {"slug": "atlantean-worm", "nome": "Atlantean Worm", "vida": {"normal": 9641}, "lugar": "No Mar Submerso, sem ponto fixo", "por_segmento": true, "tatica": [], "invocacao": "Bait Pillar"},
+    {"slug": "oblidra", "nome": "Oblidra the Void Lord", "vida": {"normal": 160092}, "lugar": "No Vazio, no Alcance do Quebrador", "tatica": [], "invocacao": "Órgão de vento do vazio", "item_de_invocacao": "wind-organ-of-void"}
+  ],
+  "picaretas": [
+    {"nome": "Picareta de madeira", "item": "wood-pickaxe", "dano": 15},
+    {"nome": "Picareta de cobre", "item": "copper-pickaxe", "dano": 39},
+    {"nome": "Picareta de estanho", "item": "tin-pickaxe", "dano": 83},
+    {"nome": "Picareta de ferro", "item": "iron-pickaxe", "dano": 167},
+    {"nome": "Picareta escarlate", "item": "scarlet-pickaxe", "dano": 282},
+    {"nome": "Picareta ancestral", "item": "ancient-pickaxe", "dano": 354},
+    {"nome": "Picareta de octarina", "item": "octarine-pickaxe", "dano": 403},
+    {"nome": "Picareta de galaxita", "item": "galaxite-pickaxe", "dano": 556},
+    {"nome": "Picareta de solarita", "item": "solarite-pickaxe", "dano": 715},
+    {"nome": "Soul Seeker", "dano": 769}
+  ],
+  "paredes": [
+    {"slug": "dirt", "nome": "Terra, grama e madeira", "vida": 150, "reducao": 1},
+    {"slug": "sand", "nome": "Areia e neve", "vida": 8, "reducao": 1},
+    {"slug": "clay", "nome": "Argila", "vida": 179, "reducao": 22},
+    {"slug": "larva-hive", "nome": "Colmeia de larvas", "vida": 445, "reducao": 244},
+    {"slug": "stone", "nome": "Pedra", "vida": 300, "reducao": 55},
+    {"slug": "grass-scarlet", "nome": "Grama e escarlate", "vida": 550, "reducao": 135, "aviso": "A fonte cita 135 e também 166 de redução. A conta usa 135."},
+    {"slug": "mold", "nome": "Mofo", "vida": 706, "reducao": 660},
+    {"slug": "beach-coral", "nome": "Praia e coral", "vida": 700, "reducao": 242},
+    {"slug": "metropolis", "nome": "Metrópole", "vida": 892, "reducao": 1050},
+    {"slug": "desert", "nome": "Deserto", "vida": 850, "reducao": 355},
+    {"slug": "desert-temple", "nome": "Templo do deserto", "vida": 988, "reducao": 767},
+    {"slug": "maze", "nome": "Labirinto", "vida": 988, "reducao": 895},
+    {"slug": "lava-rock", "nome": "Rocha de lava", "vida": 1086, "reducao": 1224},
+    {"slug": "crystal", "nome": "Cristal", "vida": 950, "reducao": 535},
+    {"slug": "fossil", "nome": "Fóssil", "vida": 1415, "reducao": 1600},
+    {"slug": "oasis", "nome": "Oásis", "vida": 850, "reducao": 1279}
+  ],
+  "comidas": [
+    {"slug": "mushroom", "nome": "Cogumelo", "efeitos": {"vida_por_seg": 4.2}},
+    {"slug": "heart-berry", "nome": "Fruta-coração", "duracao_min": 10, "efeitos": {"vida_maxima": 25, "vida_por_seg": 2.8}},
+    {"slug": "bomb-pepper", "nome": "Pimenta-bomba", "duracao_min": 1, "efeitos": {"velocidade_pct": 21}},
+    {"slug": "pewpaya", "nome": "Pewpaya", "duracao_min": 10, "efeitos": {"dano_distancia_pct": 22.4, "vida_por_seg": 6.3}},
+    {"slug": "pinegrapple", "nome": "Pinegrapple", "duracao_min": 10, "efeitos": {"dano_corpo_a_corpo_pct": 22.4, "vida_por_seg": 5.4}},
+    {"slug": "sunrice", "nome": "Sunrice", "duracao_min": 10, "efeitos": {"dano_magico_pct": 30, "brilho": 4}},
+    {"slug": "glow-tulip", "nome": "Tulipa luminosa", "duracao_min": 10, "efeitos": {"brilho_azul": 5, "mana_por_seg": 1.4}},
+    {"slug": "blue-cave-guppy", "nome": "Blue Cave Guppy", "duracao_min": 10, "efeitos": {"barreira_magica": 16, "vida_por_seg": 2.2}},
+    {"slug": "orange-cave-guppy", "nome": "Orange Cave Guppy", "duracao_min": 10, "efeitos": {"dano_mineracao": 8, "vida_por_seg": 2.1}},
+    {"slug": "pink-palace-fish", "nome": "Pink Palace Fish", "duracao_min": 10, "efeitos": {"velocidade_corpo_a_corpo_pct": 9.2, "vida_por_seg": 3.9}},
+    {"slug": "teal-palace-fish", "nome": "Teal Palace Fish", "duracao_min": 10, "efeitos": {"velocidade_distancia_pct": 10.4, "vida_por_seg": 4}},
+    {"slug": "vampire-eel", "nome": "Vampire Eel", "duracao_min": 10, "efeitos": {"vida_por_golpe": 3, "vida_por_seg": 3.5}},
+    {"slug": "mold-shark", "nome": "Mold Shark", "duracao_min": 10, "efeitos": {"dano_corpo_a_corpo_pct": 38.6, "vida_por_seg": 4.8}},
+    {"slug": "spirit-veil", "nome": "Spirit Veil", "duracao_min": 2, "efeitos": {"velocidade_pct": 36.2}}
+  ],
+  "objetivos": [
+    {"slug": "corpo-a-corpo", "nome": "Lutar de perto", "pratos": [["pinegrapple", "pink-palace-fish"], ["pinegrapple", "heart-berry"], ["mold-shark", "pink-palace-fish"], ["mold-shark", "vampire-eel"]]},
+    {"slug": "distancia", "nome": "Lutar de longe", "pratos": [["pewpaya", "teal-palace-fish"], ["pewpaya", "heart-berry"], ["pewpaya", "vampire-eel"]]},
+    {"slug": "magia", "nome": "Lutar com magia", "pratos": [["sunrice", "glow-tulip"], ["sunrice", "blue-cave-guppy"], ["sunrice", "heart-berry"]]},
+    {"slug": "minerar", "nome": "Minerar", "pratos": [["orange-cave-guppy", "glow-tulip"], ["orange-cave-guppy", "heart-berry"], ["orange-cave-guppy", "bomb-pepper"]]},
+    {"slug": "explorar", "nome": "Explorar", "pratos": [["spirit-veil", "glow-tulip"], ["bomb-pepper", "glow-tulip"], ["spirit-veil", "heart-berry"]]},
+    {"slug": "resistir", "nome": "Aguentar mais dano", "pratos": [["heart-berry", "blue-cave-guppy"], ["heart-berry", "pewpaya"], ["blue-cave-guppy", "vampire-eel"]]}
+  ]
+}
