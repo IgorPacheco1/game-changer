@@ -7,3 +7,4 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Adicionado
 - Base do projeto em Java 21 com Maven e testes automáticos.
 - Receitas e locais de itens de Astroneer e Core Keeper.
+- Cálculo da matéria-prima de um item, base do comando `/craft`.
