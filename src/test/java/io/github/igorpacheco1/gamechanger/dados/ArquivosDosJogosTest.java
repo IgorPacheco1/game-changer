@@ -41,6 +41,13 @@ class ArquivosDosJogosTest {
             erros.add(nomeArquivo + ": o nome do arquivo deve ser igual ao slug do jogo");
         }
 
+        if (jogo.path("emoji").asText().isBlank()) {
+            erros.add(nomeArquivo + ": está sem emoji");
+        }
+        if (!jogo.path("cor").asText().matches("#[0-9A-Fa-f]{6}")) {
+            erros.add(nomeArquivo + ": a cor deve estar no formato #RRGGBB");
+        }
+
         Set<String> slugs = new HashSet<>();
         for (JsonNode item : jogo.path("itens")) {
             String slug = item.path("slug").asText();

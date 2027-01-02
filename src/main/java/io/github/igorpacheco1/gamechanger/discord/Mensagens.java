@@ -1,0 +1,197 @@
+package io.github.igorpacheco1.gamechanger.discord;
+
+import io.github.igorpacheco1.gamechanger.crafting.CalculadoraDeCraft;
+import io.github.igorpacheco1.gamechanger.crafting.Craft;
+import io.github.igorpacheco1.gamechanger.crafting.Craft.Etapa;
+import io.github.igorpacheco1.gamechanger.crafting.Item;
+import io.github.igorpacheco1.gamechanger.crafting.Jogo;
+import java.awt.Color;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.components.container.ContainerChildComponent;
+import net.dv8tion.jda.api.components.mediagallery.MediaGallery;
+import net.dv8tion.jda.api.components.mediagallery.MediaGalleryItem;
+import net.dv8tion.jda.api.components.section.Section;
+import net.dv8tion.jda.api.components.separator.Separator;
+import net.dv8tion.jda.api.components.textdisplay.TextDisplay;
+import net.dv8tion.jda.api.components.thumbnail.Thumbnail;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.utils.FileUpload;
+
+/** Monta as respostas do bot. Toda resposta de um jogo usa a cor dele e mostra o nome. */
+final class Mensagens {
+
+    static final String BOTAO_JOGO = "jogo";
+    static final String BOTAO_ONDE_ACHAR = "onde";
+
+    private static final int BOTOES_POR_LINHA = 5;
+
+    private final Icones icones;
+
+    Mensagens(Icones icones) {
+        this.icones = icones;
+    }
+
+    Container escolhaUmJogo(List<Jogo> jogos) {
+        List<ContainerChildComponent> partes = new ArrayList<>();
+        partes.add(TextDisplay.of("## Qual jogo você está jogando?\nSeus comandos vão responder sobre o jogo que você escolher."));
+        partes.addAll(botoesDeJogos(jogos, null));
+        return Container.of(partes);
+    }
+
+    Container jogoAtual(Jogo jogo, List<Jogo> jogos) {
+        return telaDoJogo(jogo, jogos, "Você está em " + jogo.nome(), "Para trocar, escolha outro jogo.");
+    }
+
+    /** @param anterior null se for a primeira escolha da pessoa */
+    Container trocouDeJogo(Jogo anterior, Jogo novo, List<Jogo> jogos) {
+        String saiu = anterior == null || anterior.equals(novo) ? "" : "Você saiu de " + anterior.nome() + ". ";
+        return telaDoJogo(
+                novo, jogos, "Agora você está em " + novo.nome(), saiu + "A escolha vale em qualquer servidor.");
+    }
+
+    Container craft(Jogo jogo, Item item, int quantidade) {
+        Craft craft = CalculadoraDeCraft.calcular(jogo, item.slug(), quantidade);
+        List<ContainerChildComponent> partes = new ArrayList<>();
+
+        if (craft.etapas().isEmpty()) {
+            partes.add(titulo(jogo, item, "## " + item.nomePt() + "\nEste item não é fabricado, é coletado."));
+            partes.add(Separator.createDivider(Separator.Spacing.SMALL));
+            partes.add(TextDisplay.of("### Onde achar\n" + local(item)));
+        } else {
+            partes.add(titulo(jogo, item, "## " + quantidade + "x " + item.nomePt() + resumo(craft, quantidade)));
+            partes.add(Separator.createDivider(Separator.Spacing.SMALL));
+            partes.add(TextDisplay.of("### Pegue\n" + lista(jogo, craft.materiaPrima())));
+            partes.addAll(bancadas(jogo, craft.etapas()));
+            partes.add(ActionRow.of(Button.secondary(
+                    String.join(":", BOTAO_ONDE_ACHAR, jogo.slug(), item.slug(), "" + quantidade), "Onde achar")));
+        }
+        return doJogo(jogo, partes);
+    }
+
+    Container ondeAchar(Jogo jogo, Item item, int quantidade) {
+        String locais = CalculadoraDeCraft.calcular(jogo, item.slug(), quantidade).materiaPrima().entrySet().stream()
+                .map(e -> linha(jogo, e.getKey(), e.getValue()) + "\n" + local(e.getKey()))
+                .collect(Collectors.joining("\n\n"));
+        return doJogo(jogo, List.of(
+                TextDisplay.of("## Onde achar\nPara " + quantidade + "x " + item.nomePt()), TextDisplay.of(locais)));
+    }
+
+    private Container telaDoJogo(Jogo jogo, List<Jogo> jogos, String titulo, String texto) {
+        List<ContainerChildComponent> partes = new ArrayList<>();
+        Imagens.placa(jogo).ifPresent(imagem -> partes.add(MediaGallery.of(
+                MediaGalleryItem.fromFile(FileUpload.fromData(imagem, jogo.slug() + ".png"))
+                        .withDescription(jogo.nome()))));
+        partes.add(TextDisplay.of("## " + titulo + "\n" + texto));
+        partes.addAll(botoesDeJogos(jogos, jogo));
+        return Container.of(partes).withAccentColor(Color.decode(jogo.cor()));
+    }
+
+    private static List<ActionRow> botoesDeJogos(List<Jogo> jogos, Jogo atual) {
+        List<ActionRow> linhas = new ArrayList<>();
+        for (int i = 0; i < jogos.size(); i += BOTOES_POR_LINHA) {
+            linhas.add(ActionRow.of(jogos.subList(i, Math.min(i + BOTOES_POR_LINHA, jogos.size())).stream()
+                    .map(jogo -> Button.secondary(BOTAO_JOGO + ":" + jogo.slug(), jogo.nome())
+                            .withEmoji(Emoji.fromUnicode(jogo.emoji()))
+                            .withDisabled(jogo.equals(atual)))
+                    .toList()));
+        }
+        return linhas;
+    }
+
+    /** O título ganha a imagem do item ao lado, se ela existir. */
+    private static ContainerChildComponent titulo(Jogo jogo, Item item, String texto) {
+        TextDisplay titulo = TextDisplay.of(texto);
+        return Imagens.icone(jogo, item)
+                .<ContainerChildComponent>map(imagem -> Section.of(
+                        Thumbnail.fromFile(FileUpload.fromData(imagem, item.slug() + ".png"))
+                                .withDescription(item.nomePt()),
+                        titulo))
+                .orElse(titulo);
+    }
+
+    private static String resumo(Craft craft, int quantidade) {
+        Etapa ultima = craft.etapas().getLast();
+        List<String> avisos = new ArrayList<>();
+        if (ultima.receita().desbloqueio() != null) {
+            avisos.add("Desbloqueio: " + ultima.receita().desbloqueio() + ".");
+        }
+        if (ultima.produz() > quantidade) {
+            avisos.add("A receita rende %d, então vai sobrar %d."
+                    .formatted(ultima.receita().rende(), ultima.produz() - quantidade));
+        }
+        return avisos.isEmpty() ? "" : "\n" + String.join(" ", avisos);
+    }
+
+    /** Junta o que dá para fazer de uma vez na mesma bancada. */
+    private List<TextDisplay> bancadas(Jogo jogo, List<Etapa> etapas) {
+        record Parada(int nivel, String bancada) {}
+        Map<Parada, List<Etapa>> paradas = etapas.stream()
+                .collect(Collectors.groupingBy(
+                        e -> new Parada(e.nivel(), e.receita().bancada()), LinkedHashMap::new, Collectors.toList()));
+
+        List<TextDisplay> textos = new ArrayList<>();
+        paradas.forEach((parada, daBancada) -> {
+            String nome = parada.bancada() == null ? "Feito na mão" : jogo.item(parada.bancada()).nomePt();
+            String itens = daBancada.stream().map(e -> etapa(jogo, e)).collect(Collectors.joining("\n"));
+            textos.add(TextDisplay.of("### %d. %s%s\n%s".formatted(textos.size() + 1, nome, tempo(daBancada), itens)));
+        });
+        return textos;
+    }
+
+    private String etapa(Jogo jogo, Etapa etapa) {
+        String linha = linha(jogo, etapa.item(), etapa.produz());
+        if (etapa.receita().ingredientes().size() == 1) {
+            return linha;
+        }
+        return linha + ", com " + etapa.receita().ingredientes().entrySet().stream()
+                .map(e -> e.getValue() * etapa.fabricacoes() + "x " + jogo.item(e.getKey()).nomePt())
+                .collect(Collectors.joining(", "));
+    }
+
+    /** Tempo somado usando uma bancada só, ou vazio se o de algum item não for conhecido. */
+    private static String tempo(List<Etapa> etapas) {
+        if (etapas.stream().anyMatch(e -> e.receita().tempoSeg() == null)) {
+            return "";
+        }
+        long total = etapas.stream().mapToLong(e -> e.fabricacoes() * e.receita().tempoSeg()).sum();
+        long horas = total / 3600;
+        long minutos = total % 3600 / 60;
+        long segundos = total % 60;
+        return ", " + ((horas > 0 ? horas + " h " : "")
+                        + (minutos > 0 ? minutos + " min " : "")
+                        + (segundos > 0 ? segundos + " s" : ""))
+                .strip();
+    }
+
+    private String lista(Jogo jogo, Map<Item, Long> itens) {
+        return itens.entrySet().stream()
+                .map(e -> linha(jogo, e.getKey(), e.getValue()))
+                .collect(Collectors.joining("\n"));
+    }
+
+    private String linha(Jogo jogo, Item item, long quantidade) {
+        return icones.de(jogo, item) + "**" + quantidade + "x** " + item.nomePt();
+    }
+
+    private static String local(Item item) {
+        return item.ondeAchar() == null ? "Ainda não temos essa informação." : item.ondeAchar();
+    }
+
+    private static Container doJogo(Jogo jogo, List<ContainerChildComponent> partes) {
+        String fontes = jogo.fontes().stream()
+                .map(fonte -> URI.create(fonte).getHost())
+                .distinct()
+                .collect(Collectors.joining(" e "));
+        List<ContainerChildComponent> tudo = new ArrayList<>(partes);
+        tudo.add(TextDisplay.of("-# %s %s, dados de %s. Troque com /jogo".formatted(jogo.emoji(), jogo.nome(), fontes)));
+        return Container.of(tudo).withAccentColor(Color.decode(jogo.cor()));
+    }
+}

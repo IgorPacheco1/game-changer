@@ -7,7 +7,8 @@ target/
 .project
 
 # Segredos: o token do Discord nunca vai para o GitHub
-.env
+.env*
+!.env.example
 
 # Banco local
 *.db

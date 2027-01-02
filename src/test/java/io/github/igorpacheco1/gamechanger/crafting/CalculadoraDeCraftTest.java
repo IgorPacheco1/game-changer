@@ -52,6 +52,27 @@ class CalculadoraDeCraftTest {
     }
 
     @Test
+    void asEtapasSaemNaOrdemDeFazer() {
+        Jogo jogo = jogo(
+                materia("minerio"),
+                materia("madeira"),
+                item("barra", 1, Map.of("minerio", 1)),
+                item("placa", 2, Map.of("barra", 1)),
+                item("porta", 1, Map.of("placa", 3, "madeira", 1)));
+
+        var etapas = CalculadoraDeCraft.calcular(jogo, "porta", 1).etapas();
+
+        assertEquals(List.of("barra", "placa", "porta"), etapas.stream().map(e -> e.item().slug()).toList());
+        assertEquals(List.of(1, 2, 3), etapas.stream().map(Craft.Etapa::nivel).toList());
+        assertEquals(List.of(2L, 4L, 1L), etapas.stream().map(Craft.Etapa::produz).toList());
+    }
+
+    @Test
+    void materiaPrimaNaoTemEtapas() {
+        assertEquals(List.of(), CalculadoraDeCraft.calcular(jogo(materia("madeira")), "madeira", 1).etapas());
+    }
+
+    @Test
     void recusaReceitaCircular() {
         Jogo jogo = jogo(item("a", 1, Map.of("b", 1)), item("b", 1, Map.of("a", 1)));
 
@@ -67,12 +88,12 @@ class CalculadoraDeCraftTest {
     }
 
     private static Map<String, Long> calcular(Jogo jogo, String slug, int quantidade) {
-        return CalculadoraDeCraft.materiaPrima(jogo, slug, quantidade).entrySet().stream()
+        return CalculadoraDeCraft.calcular(jogo, slug, quantidade).materiaPrima().entrySet().stream()
                 .collect(Collectors.toMap(e -> e.getKey().slug(), Map.Entry::getValue));
     }
 
     private static Jogo jogo(Item... itens) {
-        return new Jogo("teste", "Teste", List.of(), List.of(itens));
+        return new Jogo("teste", "Teste", "🎮", "#FFFFFF", List.of(), List.of(itens));
     }
 
     private static Item materia(String slug) {

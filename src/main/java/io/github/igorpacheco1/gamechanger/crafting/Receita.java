@@ -20,4 +20,9 @@ public record Receita(
         rende = rende == 0 ? 1 : rende;
         ingredientes = Collections.unmodifiableMap(new LinkedHashMap<>(ingredientes));
     }
+
+    /** Quantas vezes é preciso fabricar para ter pelo menos essa quantidade. */
+    public long fabricacoesPara(long quantidade) {
+        return Math.ceilDiv(quantidade, rende);
+    }
 }
