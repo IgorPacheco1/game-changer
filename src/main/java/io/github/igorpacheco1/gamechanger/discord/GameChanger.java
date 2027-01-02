@@ -23,10 +23,11 @@ public final class GameChanger {
 
         var jogos = LeitorDeJogos.lerTodos();
         var icones = new Icones();
-        var comandos = new Comandos(jogos, new EscolhasDeJogo("game-changer.db"), new Mensagens(icones));
+        var atalhos = new Atalhos();
+        var comandos = new Comandos(jogos, new EscolhasDeJogo("game-changer.db"), new Mensagens(icones, atalhos));
         // Comandos de barra não precisam de nenhuma permissão especial para ler mensagens.
         var bot = JDABuilder.createLight(token, List.of()).addEventListeners(comandos).build();
-        bot.updateCommands().addCommands(Comandos.definicoes()).queue();
+        bot.updateCommands().addCommands(Comandos.definicoes()).queue(atalhos::guardar);
         bot.awaitReady();
         icones.enviar(bot, jogos);
         System.out.println("Bot no ar. Para adicionar a um servidor: " + bot.getInviteUrl());

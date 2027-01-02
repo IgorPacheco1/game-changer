@@ -2,16 +2,16 @@
 
 Bot de Discord em português que reúne, em um lugar só, receitas de crafting e locais de itens de vários jogos de sobrevivência.
 
-> **Status:** em desenvolvimento. O `/jogo` e o `/craft` já existem; os outros comandos estão planejados.
+> **Status:** em desenvolvimento. O `/ajuda`, o `/jogo`, o `/craft` e o `/item` já existem; os outros comandos estão planejados.
 
 ## Comandos
 
 | Comando | O que faz | Versão |
 |---|---|---|
+| `/ajuda` | Ensina a usar o bot, com exemplos do jogo ativo | v0.1 |
 | `/jogo` | Escolhe o jogo dos seus comandos e mostra qual está ativo | v0.1 |
-| `/craft item quantidade` | Mostra o que pegar e o que fazer em cada bancada, com o tempo | v0.1 |
+| `/craft item quantidade` | Mostra o que pegar e o que fazer em cada bancada, com o tempo. O botão "O que falta?" desconta o que você já tem | v0.1 |
 | `/item item` | Mostra o que é o item, onde achar e onde é usado | v0.2 |
-| `/falta item` | Calcula o que falta com base no que você já tem | v0.2 |
 | `/dica` | Mostra dicas do jogo | v0.3 |
 | `/meta` | Mostra as armas do meta em jogos competitivos | Futuro |
 
@@ -68,3 +68,7 @@ Você precisa do JDK 21. O Maven é baixado sozinho na primeira vez.
 ## Fonte dos dados
 
 As receitas vieram das wikis da comunidade, listadas no campo `fontes` de cada JSON. Os nomes em português são traduções próprias e podem ser diferentes dos nomes no jogo. Este projeto não é oficial e não tem ligação com os criadores dos jogos.
+
+## Privacidade e termos
+
+O bot guarda só o seu ID do Discord e o jogo que você escolheu. Veja a [Política de Privacidade](PRIVACIDADE.md) e os [Termos de Uso](TERMOS.md).
