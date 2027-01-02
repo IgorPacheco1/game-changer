@@ -10,15 +10,20 @@ public final class BuscaDeItens {
 
     private BuscaDeItens() {}
 
-    /** Itens que contêm o texto. Os que começam com ele vêm primeiro. */
+    /** Itens que contêm o texto. O nome igual vem primeiro, depois os que começam com ele. */
     public static List<Item> buscar(Jogo jogo, String texto) {
         String procurado = normalizar(texto);
         return jogo.itens().stream()
                 .filter(item -> normalizar(item.nomePt()).contains(procurado)
                         || normalizar(item.nome()).contains(procurado))
-                .sorted(Comparator.comparing((Item item) -> !comecaCom(item, procurado))
+                .sorted(Comparator.comparing((Item item) -> !igual(item, procurado))
+                        .thenComparing(item -> !comecaCom(item, procurado))
                         .thenComparing(item -> normalizar(item.nomePt())))
                 .toList();
+    }
+
+    private static boolean igual(Item item, String procurado) {
+        return normalizar(item.nomePt()).equals(procurado) || normalizar(item.nome()).equals(procurado);
     }
 
     private static boolean comecaCom(Item item, String procurado) {

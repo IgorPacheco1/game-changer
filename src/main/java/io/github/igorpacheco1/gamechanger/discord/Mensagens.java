@@ -149,7 +149,7 @@ final class Mensagens {
             partes.add(TextDisplay.of("### Onde achar\n" + local(item)));
         }
         if (!item.receitas().isEmpty()) {
-            partes.add(TextDisplay.of("### Como fazer\n" + comoFazer(jogo, item)));
+            partes.add(TextDisplay.of("### Como fazer\n" + receitas(jogo, item)));
         }
 
         List<Item> usos = jogo.usosDe(item);
@@ -157,7 +157,7 @@ final class Mensagens {
         // Um minério que só vira barra não diz muito: mostra também para que serve a barra.
         if (usos.size() == 1 && usos.getFirst().receitas().getFirst().ingredientes().size() == 1) {
             feito = usos.getFirst();
-            partes.add(TextDisplay.of("### Vira " + icones.de(jogo, feito) + feito.nomePt() + "\n" + comoFazer(jogo, feito)));
+            partes.add(TextDisplay.of("### Vira " + icones.de(jogo, feito) + feito.nomePt() + "\n" + comoFazer(jogo, feito.receitas().getFirst())));
             usos = jogo.usosDe(feito);
         }
         if (!usos.isEmpty()) {
@@ -171,8 +171,11 @@ final class Mensagens {
         return doJogo(jogo, partes);
     }
 
-    private static String comoFazer(Jogo jogo, Item item) {
-        Receita receita = item.receitas().getFirst();
+    private static String receitas(Jogo jogo, Item item) {
+        return item.receitas().stream().map(receita -> comoFazer(jogo, receita)).collect(Collectors.joining("\nou "));
+    }
+
+    private static String comoFazer(Jogo jogo, Receita receita) {
         String ingredientes = receita.ingredientes().entrySet().stream()
                 .map(e -> e.getValue() + "x " + jogo.item(e.getKey()).nomePt())
                 .collect(Collectors.joining(", "));

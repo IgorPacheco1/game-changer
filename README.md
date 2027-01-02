@@ -19,8 +19,8 @@ Bot de Discord em português que reúne, em um lugar só, receitas de crafting e
 
 | Jogo | Itens | Receitas |
 |---|---|---|
-| Astroneer | 34 | 23 |
-| Core Keeper | 31 | 22 |
+| Astroneer | 188 | 160 |
+| Core Keeper | 694 | 541 |
 
 Cada pessoa escolhe o próprio jogo, e a escolha vale em qualquer servidor. Toda resposta mostra a cor e o nome do jogo ativo.
 

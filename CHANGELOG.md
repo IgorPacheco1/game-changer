@@ -15,3 +15,4 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Comando `/item`, com onde achar, como fazer e para que serve.
 - Botão "O que falta?" no `/craft`, que desconta o que a pessoa já tem.
 - Política de privacidade, termos de uso e botão para apagar os próprios dados.
+- Lista completa de itens de Astroneer e Core Keeper.
