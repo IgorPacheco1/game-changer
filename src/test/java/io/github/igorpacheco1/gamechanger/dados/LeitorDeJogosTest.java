@@ -42,14 +42,13 @@ class LeitorDeJogosTest {
 
     @Test
     void todoItemDeTodoJogoPodeSerCalculado() throws IOException {
-        List<String> slugs;
+        List<Jogo> jogos = LeitorDeJogos.lerTodos();
         try (var arquivos = Files.list(Path.of("src/main/resources/jogos"))) {
-            slugs = arquivos.map(a -> a.getFileName().toString().replace(".json", "")).toList();
+            assertEquals(arquivos.count(), jogos.size());
         }
-        for (String slug : slugs) {
-            Jogo jogo = LeitorDeJogos.ler(slug);
+        for (Jogo jogo : jogos) {
             for (Item item : jogo.itens()) {
-                assertFalse(CalculadoraDeCraft.materiaPrima(jogo, item.slug(), 1).isEmpty());
+                assertFalse(CalculadoraDeCraft.calcular(jogo, item.slug(), 1).materiaPrima().isEmpty());
             }
         }
     }
@@ -60,7 +59,7 @@ class LeitorDeJogosTest {
     }
 
     private static Map<String, Long> calcular(String jogo, String item) {
-        return CalculadoraDeCraft.materiaPrima(LeitorDeJogos.ler(jogo), item, 1).entrySet().stream()
+        return CalculadoraDeCraft.calcular(LeitorDeJogos.ler(jogo), item, 1).materiaPrima().entrySet().stream()
                 .collect(Collectors.toMap(e -> e.getKey().nomePt(), Map.Entry::getValue));
     }
 }

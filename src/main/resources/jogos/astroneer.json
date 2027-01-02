@@ -1,6 +1,8 @@
 {
   "slug": "astroneer",
   "nome": "Astroneer",
+  "emoji": "🚀",
+  "cor": "#F28C28",
   "fontes": ["https://astroneer.wiki.gg/wiki/Resources", "https://astroneer.fandom.com/wiki/Items"],
   "itens": [
     {"slug": "compound", "nome": "Compound", "nome_pt": "Composto", "onde_achar": "Todos os planetas"},
