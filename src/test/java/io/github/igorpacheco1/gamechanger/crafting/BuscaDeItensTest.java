@@ -29,6 +29,15 @@ class BuscaDeItensTest {
         assertEquals(List.of("raw-tin", "tin-bar", "tin-anvil", "tin-ore"), buscar("estanho"));
     }
 
+    @Test
+    void oNomeIgualVemPrimeiro() {
+        Jogo jogo = new Jogo("teste", "Teste", "🎮", "#FFFFFF", null, List.of(), List.of(
+                new Item("boat-workbench", "Boat Workbench", "Bancada de barcos", null, List.of()),
+                new Item("boat", "Boat", "Barco", null, List.of())));
+
+        assertEquals("boat", BuscaDeItens.buscar(jogo, "boat").getFirst().slug());
+    }
+
     private static List<String> buscar(String texto) {
         return BuscaDeItens.buscar(JOGO, texto).stream().map(Item::slug).toList();
     }

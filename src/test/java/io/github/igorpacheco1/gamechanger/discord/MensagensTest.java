@@ -4,9 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.igorpacheco1.gamechanger.crafting.Item;
 import io.github.igorpacheco1.gamechanger.crafting.Jogo;
+import io.github.igorpacheco1.gamechanger.crafting.Receita;
 import io.github.igorpacheco1.gamechanger.dados.LeitorDeJogos;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.components.Component;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -23,6 +27,15 @@ class MensagensTest {
     private static final Jogo ASTRONEER = LeitorDeJogos.ler("astroneer");
     private static final Jogo CORE_KEEPER = LeitorDeJogos.ler("core-keeper");
     private static final List<Jogo> JOGOS = List.of(ASTRONEER, CORE_KEEPER);
+
+    /** Jogo pequeno, para o teste não mudar quando os dados mudarem. */
+    private static final Jogo MINI = new Jogo("mini", "Mini", "🎮", "#FFFFFF", "barra", List.of("https://exemplo.com/wiki"), List.of(
+            new Item("minerio", "Ore", "Minério", "Nas paredes de pedra", List.of()),
+            new Item("gosma", "Slime", "Gosma", null, List.of()),
+            new Item("fornalha", "Furnace", "Fornalha", "Na base", List.of()),
+            new Item("barra", "Bar", "Barra", null, List.of(receita("fornalha", 17, "minerio", 1))),
+            new Item("bigorna", "Anvil", "Bigorna", null, List.of(
+                    receita(null, null, "barra", 2, "gosma", 1), receita("fornalha", null, "barra", 3)))));
 
     private final Mensagens mensagens = new Mensagens(new Icones(), new Atalhos());
 
@@ -89,10 +102,10 @@ class MensagensTest {
 
     @Test
     void ondeAcharListaTodaAMateriaPrima() {
-        String texto = texto(mensagens.ondeAchar(CORE_KEEPER, CORE_KEEPER.item("alchemists-table"), 1));
+        String texto = texto(mensagens.ondeAchar(MINI, MINI.item("bigorna"), 1));
 
-        assertTrue(texto.contains("**8x** Madeira\nRaízes de árvore"), texto);
-        assertTrue(texto.contains("**8x** Gosma\nAinda não temos essa informação."), texto);
+        assertTrue(texto.contains("**2x** Minério\nNas paredes de pedra"), texto);
+        assertTrue(texto.contains("**1x** Gosma\nAinda não temos essa informação."), texto);
     }
 
     @Test
@@ -116,20 +129,23 @@ class MensagensTest {
     @Test
     void itemMostraOndeAcharNoQueViraEParaQueServe() {
         assertEquals("""
-                ## Minério de ferro
-                -# Iron Ore
+                ## Minério
+                -# Ore
                 ### Onde achar
-                Ruínas Esquecidas (Forgotten Ruins), nas paredes de pedra
-                ### Vira Barra de ferro
-                Fornalha, 17 s: 1x Minério de ferro
-                ### Barra de ferro serve para
-                - Bancada de ferro: **15**
-                - Picareta de ferro: **4**
-                - Bigorna de ferro: **10**
-                - Forno de fundição: **5**
-                - Bancada escarlate: **15**
-                -# ⛏️ Core Keeper, dados de core-keeper.fandom.com. Troque com /jogo""",
-                texto(mensagens.item(CORE_KEEPER, CORE_KEEPER.item("iron-ore"))));
+                Nas paredes de pedra
+                ### Vira Barra
+                Fornalha, 17 s: 1x Minério
+                ### Barra serve para
+                - Bigorna: **2**
+                -# 🎮 Mini, dados de exemplo.com. Troque com /jogo""",
+                texto(mensagens.item(MINI, MINI.item("minerio"))));
+    }
+
+    @Test
+    void itemMostraTodasAsReceitas() {
+        String texto = texto(mensagens.item(MINI, MINI.item("bigorna")));
+
+        assertTrue(texto.contains("### Como fazer\nFeito na mão: 2x Barra, 1x Gosma\nou Fornalha: 3x Barra"), texto);
     }
 
     @Test
@@ -180,6 +196,14 @@ class MensagensTest {
                 }
             }
         }
+    }
+
+    private static Receita receita(String bancada, Integer tempoSeg, Object... ingredientes) {
+        Map<String, Integer> quantidades = new LinkedHashMap<>();
+        for (int i = 0; i < ingredientes.length; i += 2) {
+            quantidades.put((String) ingredientes[i], (Integer) ingredientes[i + 1]);
+        }
+        return new Receita(bancada, 1, tempoSeg, null, quantidades);
     }
 
     /** A própria JDA recusa uma mensagem com componentes ou texto demais. */
