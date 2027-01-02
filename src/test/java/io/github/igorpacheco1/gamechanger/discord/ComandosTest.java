@@ -19,21 +19,37 @@ class ComandosTest {
     @Test
     void registraOsComandos() {
         assertEquals(
-                List.of("jogo", "craft"),
+                List.of("ajuda", "jogo", "craft", "item"),
                 Comandos.definicoes().stream().map(SlashCommandData::getName).toList());
     }
 
     @Test
     void sugereSoItensQueTemReceita() {
-        var sugestoes = Comandos.sugestoes(CORE_KEEPER, "ferro").stream().map(Choice::getName).toList();
+        var sugestoes = Comandos.sugestoes(CORE_KEEPER, "ferro", true).stream().map(Choice::getName).toList();
 
         assertTrue(sugestoes.contains("Picareta de ferro"));
         assertFalse(sugestoes.contains("Minério de ferro"));
     }
 
     @Test
+    void oItemSugereTambemMateriaPrima() {
+        var sugestoes = Comandos.sugestoes(CORE_KEEPER, "ferro", false).stream().map(Choice::getName).toList();
+
+        assertTrue(sugestoes.contains("Minério de ferro"));
+    }
+
+    @Test
+    void botaoAntigoNaoQuebra() {
+        var jogos = List.of(CORE_KEEPER);
+
+        assertTrue(Pedido.ler("craft:core-keeper:iron-pickaxe:2", jogos).isPresent());
+        assertTrue(Pedido.ler("craft:core-keeper:nao-existe:2", jogos).isEmpty());
+        assertTrue(Pedido.ler("craft", jogos).isEmpty());
+    }
+
+    @Test
     void respeitaOLimiteDeSugestoes() {
-        assertTrue(Comandos.sugestoes(CORE_KEEPER, "").size() <= 25);
+        assertTrue(Comandos.sugestoes(CORE_KEEPER, "", false).size() <= 25);
     }
 
     @Test

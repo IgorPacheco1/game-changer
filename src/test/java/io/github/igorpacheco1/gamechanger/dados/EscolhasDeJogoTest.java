@@ -23,6 +23,18 @@ class EscolhasDeJogoTest {
     }
 
     @Test
+    void apagaSoOsDadosDeQuemPediu() throws SQLException {
+        try (var escolhas = new EscolhasDeJogo(":memory:")) {
+            escolhas.escolher("ana", "astroneer");
+            escolhas.escolher("bia", "core-keeper");
+            escolhas.apagar("ana");
+
+            assertEquals(Optional.empty(), escolhas.de("ana"));
+            assertEquals(Optional.of("core-keeper"), escolhas.de("bia"));
+        }
+    }
+
+    @Test
     void aTrocaContinuaDepoisDeReiniciar(@TempDir Path pasta) throws SQLException {
         String arquivo = pasta.resolve("teste.db").toString();
         try (var escolhas = new EscolhasDeJogo(arquivo)) {

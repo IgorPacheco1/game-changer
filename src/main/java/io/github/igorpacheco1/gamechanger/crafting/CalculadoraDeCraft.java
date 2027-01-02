@@ -20,6 +20,16 @@ public final class CalculadoraDeCraft {
 
     /** Se um item tiver mais de uma receita, usa a primeira. */
     public static Craft calcular(Jogo jogo, String slug, int quantidade) {
+        return calcular(jogo, slug, quantidade, Map.of());
+    }
+
+    /**
+     * Desconta o que a pessoa já tem, inclusive itens do meio do caminho. Quem já tem a barra
+     * não precisa do minério dela.
+     *
+     * @param tenho slug e quantidade de cada item
+     */
+    public static Craft calcular(Jogo jogo, String slug, int quantidade, Map<String, Long> tenho) {
         if (quantidade < 1) {
             throw new IllegalArgumentException("A quantidade deve ser pelo menos 1");
         }
@@ -33,7 +43,11 @@ public final class CalculadoraDeCraft {
         necessario.put(slug, (long) quantidade);
         Map<Item, Long> materiaPrima = new LinkedHashMap<>();
         for (Item item : ordem) {
-            long total = necessario.get(item.slug());
+            long total = Math.max(0, necessario.getOrDefault(item.slug(), 0L) - tenho.getOrDefault(item.slug(), 0L));
+            necessario.put(item.slug(), total);
+            if (total == 0) {
+                continue;
+            }
             if (item.receitas().isEmpty()) {
                 materiaPrima.put(item, total);
                 continue;
@@ -58,7 +72,9 @@ public final class CalculadoraDeCraft {
             Receita receita = item.receitas().getFirst();
             int nivel = 1 + receita.ingredientes().keySet().stream().mapToInt(niveis::get).max().orElse(0);
             niveis.put(item.slug(), nivel);
-            etapas.add(new Etapa(item, receita, receita.fabricacoesPara(necessario.get(item.slug())), nivel));
+            if (necessario.get(item.slug()) > 0) {
+                etapas.add(new Etapa(item, receita, receita.fabricacoesPara(necessario.get(item.slug())), nivel));
+            }
         }
         etapas.sort(Comparator.comparingInt(Etapa::nivel));
         return List.copyOf(etapas);

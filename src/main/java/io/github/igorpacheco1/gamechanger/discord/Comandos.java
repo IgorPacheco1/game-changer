@@ -6,10 +6,13 @@ import io.github.igorpacheco1.gamechanger.crafting.Jogo;
 import io.github.igorpacheco1.gamechanger.dados.EscolhasDeJogo;
 import java.util.List;
 import java.util.Optional;
+import net.dv8tion.jda.api.components.container.Container;
+import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback;
 import net.dv8tion.jda.api.interactions.commands.Command.Choice;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
@@ -34,28 +37,30 @@ final class Comandos extends ListenerAdapter {
 
     static List<SlashCommandData> definicoes() {
         return List.of(
+                Commands.slash("ajuda", "Ensina a usar o bot, com exemplos"),
                 Commands.slash("jogo", "Escolhe o jogo dos seus comandos"),
-                Commands.slash("craft", "Mostra a receita e a matéria-prima de um item")
+                Commands.slash("craft", "Mostra o que pegar e como fabricar um item")
                         .addOptions(
                                 new OptionData(OptionType.STRING, "item", "Item do jogo ativo", true, true),
                                 new OptionData(OptionType.INTEGER, "quantidade", "Quantos você quer (padrão: 1)")
-                                        .setRequiredRange(1, QUANTIDADE_MAXIMA)));
+                                        .setRequiredRange(1, QUANTIDADE_MAXIMA)),
+                Commands.slash("item", "Mostra onde achar um item, como fazer e para que serve")
+                        .addOptions(new OptionData(OptionType.STRING, "item", "Item do jogo ativo", true, true)));
     }
 
     @Override
     public void onSlashCommandInteraction(SlashCommandInteractionEvent evento) {
         Jogo atual = jogoDe(evento.getUser().getId()).orElse(null);
-        if (evento.getName().equals("craft") && atual != null) {
-            craft(evento, atual);
-            return;
+        if (evento.getName().equals("ajuda")) {
+            responderSoParaQuemPediu(evento, mensagens.ajuda(jogos, atual));
+        } else if (atual == null || evento.getName().equals("jogo")) {
+            responderSoParaQuemPediu(evento, telaDeJogos(atual));
+        } else {
+            consultar(evento, atual);
         }
-        evento.replyComponents(atual == null ? mensagens.escolhaUmJogo(jogos) : mensagens.jogoAtual(atual, jogos))
-                .useComponentsV2()
-                .setEphemeral(true)
-                .queue();
     }
 
-    private void craft(SlashCommandInteractionEvent evento, Jogo jogo) {
+    private void consultar(SlashCommandInteractionEvent evento, Jogo jogo) {
         Optional<Item> item = encontrar(jogo, evento.getOption("item", "", OptionMapping::getAsString));
         if (item.isEmpty()) {
             evento.reply("Não achei esse item em %s %s. Escolha uma das sugestões que aparecem ao digitar, ou troque de jogo com `/jogo`."
@@ -64,28 +69,56 @@ final class Comandos extends ListenerAdapter {
                     .queue();
             return;
         }
-        int quantidade = evento.getOption("quantidade", 1, OptionMapping::getAsInt);
-        evento.replyComponents(mensagens.craft(jogo, item.get(), quantidade)).useComponentsV2().queue();
+        Container resposta = evento.getName().equals("item")
+                ? mensagens.item(jogo, item.get())
+                : mensagens.craft(jogo, item.get(), evento.getOption("quantidade", 1, OptionMapping::getAsInt));
+        evento.replyComponents(resposta).useComponentsV2().queue();
     }
 
     @Override
     public void onButtonInteraction(ButtonInteractionEvent evento) {
+        Jogo atual = jogoDe(evento.getUser().getId()).orElse(null);
         String[] partes = evento.getComponentId().split(":");
         switch (partes[0]) {
-            case Mensagens.BOTAO_JOGO -> comSlug(partes[1]).ifPresent(novo -> trocarDeJogo(evento, novo));
-            case Mensagens.BOTAO_ONDE_ACHAR -> comSlug(partes[1]).ifPresent(jogo -> evento
-                    .replyComponents(mensagens.ondeAchar(jogo, jogo.item(partes[2]), Integer.parseInt(partes[3])))
-                    .useComponentsV2()
-                    .setEphemeral(true)
-                    .queue());
-            default -> {}
+            case Mensagens.BOTAO_AJUDA -> responderSoParaQuemPediu(evento, mensagens.ajuda(jogos, atual));
+            case Mensagens.BOTAO_JOGOS -> responderSoParaQuemPediu(evento, telaDeJogos(atual));
+            case Mensagens.BOTAO_APAGAR -> {
+                escolhas.apagar(evento.getUser().getId());
+                evento.reply("Pronto, apaguei o jogo que você tinha escolhido. Era o único dado seu guardado aqui.")
+                        .setEphemeral(true)
+                        .queue();
+            }
+            case Mensagens.BOTAO_JOGO -> comSlug(partes[1])
+                    .ifPresentOrElse(novo -> trocarDeJogo(evento, atual, novo), () -> avisarBotaoAntigo(evento));
+            default -> Pedido.ler(evento.getComponentId(), jogos)
+                    .ifPresentOrElse(pedido -> responderBotao(evento, pedido), () -> avisarBotaoAntigo(evento));
         }
     }
 
-    private void trocarDeJogo(ButtonInteractionEvent evento, Jogo novo) {
-        String usuario = evento.getUser().getId();
-        Jogo anterior = jogoDe(usuario).orElse(null);
-        escolhas.escolher(usuario, novo.slug());
+    private void responderBotao(ButtonInteractionEvent evento, Pedido pedido) {
+        switch (pedido.acao()) {
+            case Mensagens.BOTAO_FALTA -> evento.replyModal(mensagens.perguntarOQueTem(pedido)).queue();
+            case Mensagens.BOTAO_ONDE_ACHAR -> responderSoParaQuemPediu(
+                    evento, mensagens.ondeAchar(pedido.jogo(), pedido.item(), pedido.quantidade()));
+            case Mensagens.BOTAO_ITEM -> responderSoParaQuemPediu(
+                    evento, mensagens.item(pedido.jogo(), pedido.item()));
+            case Mensagens.BOTAO_CRAFT -> responderSoParaQuemPediu(
+                    evento, mensagens.craft(pedido.jogo(), pedido.item(), pedido.quantidade()));
+            default -> avisarBotaoAntigo(evento);
+        }
+    }
+
+    @Override
+    public void onModalInteraction(ModalInteractionEvent evento) {
+        String texto = evento.getValue(Mensagens.CAMPO_TENHO).getAsString();
+        Pedido.ler(evento.getModalId(), jogos)
+                .ifPresentOrElse(
+                        pedido -> responderSoParaQuemPediu(evento, mensagens.falta(pedido, texto)),
+                        () -> avisarBotaoAntigo(evento));
+    }
+
+    private void trocarDeJogo(ButtonInteractionEvent evento, Jogo anterior, Jogo novo) {
+        escolhas.escolher(evento.getUser().getId(), novo.slug());
         // setReplace tira a imagem do jogo anterior.
         evento.editComponents(mensagens.trocouDeJogo(anterior, novo, jogos))
                 .useComponentsV2()
@@ -93,18 +126,30 @@ final class Comandos extends ListenerAdapter {
                 .queue();
     }
 
+    private Container telaDeJogos(Jogo atual) {
+        return atual == null ? mensagens.escolhaUmJogo(jogos) : mensagens.jogoAtual(atual, jogos);
+    }
+
+    private static void responderSoParaQuemPediu(IReplyCallback evento, Container resposta) {
+        evento.replyComponents(resposta).useComponentsV2().setEphemeral(true).queue();
+    }
+
+    private static void avisarBotaoAntigo(IReplyCallback evento) {
+        evento.reply("Esse botão é de uma versão antiga do bot. Use o comando de novo.").setEphemeral(true).queue();
+    }
+
     @Override
     public void onCommandAutoCompleteInteraction(CommandAutoCompleteInteractionEvent evento) {
         List<Choice> sugestoes = jogoDe(evento.getUser().getId())
-                .map(jogo -> sugestoes(jogo, evento.getFocusedOption().getValue()))
+                .map(jogo -> sugestoes(jogo, evento.getFocusedOption().getValue(), evento.getName().equals("craft")))
                 .orElse(List.of());
         evento.replyChoices(sugestoes).queue();
     }
 
-    /** Só itens que têm receita, até o limite de 25 do Discord. */
-    static List<Choice> sugestoes(Jogo jogo, String texto) {
+    /** Até o limite de 25 do Discord. */
+    static List<Choice> sugestoes(Jogo jogo, String texto, boolean soComReceita) {
         return BuscaDeItens.buscar(jogo, texto).stream()
-                .filter(item -> !item.receitas().isEmpty())
+                .filter(item -> !soComReceita || !item.receitas().isEmpty())
                 .limit(OptionData.MAX_CHOICES)
                 .map(item -> new Choice(item.nomePt(), item.slug()))
                 .toList();

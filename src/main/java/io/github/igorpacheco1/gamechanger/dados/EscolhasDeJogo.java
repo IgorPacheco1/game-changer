@@ -50,6 +50,15 @@ public final class EscolhasDeJogo implements AutoCloseable {
         }
     }
 
+    public synchronized void apagar(String usuario) {
+        try (var comando = banco.prepareStatement("DELETE FROM escolha_de_jogo WHERE discord_user_id = ?")) {
+            comando.setString(1, usuario);
+            comando.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Não foi possível apagar o jogo escolhido", e);
+        }
+    }
+
     @Override
     public synchronized void close() throws SQLException {
         banco.close();

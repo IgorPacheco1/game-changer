@@ -24,7 +24,7 @@ class MensagensTest {
     private static final Jogo CORE_KEEPER = LeitorDeJogos.ler("core-keeper");
     private static final List<Jogo> JOGOS = List.of(ASTRONEER, CORE_KEEPER);
 
-    private final Mensagens mensagens = new Mensagens(new Icones());
+    private final Mensagens mensagens = new Mensagens(new Icones(), new Atalhos());
 
     @Test
     void aTrocaMostraOsDoisJogosAImagemEACor() {
@@ -42,7 +42,7 @@ class MensagensTest {
 
     @Test
     void oBotaoDoJogoAtualFicaDesativado() {
-        var botoes = botoes(mensagens.jogoAtual(CORE_KEEPER, JOGOS));
+        var botoes = botoes(mensagens.jogoAtual(CORE_KEEPER, JOGOS)).subList(0, 2);
 
         assertEquals(List.of("jogo:astroneer", "jogo:core-keeper"), botoes.stream().map(Button::getCustomId).toList());
         assertEquals(List.of(false, true), botoes.stream().map(Button::isDisabled).toList());
@@ -96,14 +96,77 @@ class MensagensTest {
     }
 
     @Test
+    void ajudaDeQuemNaoEscolheuComecaPelosJogos() {
+        var ajuda = mensagens.ajuda(JOGOS, null);
+
+        assertTrue(texto(ajuda).contains("Primeiro, escolha o jogo"));
+        assertEquals(List.of("jogo:astroneer", "jogo:core-keeper"), botoes(ajuda).subList(0, 2).stream().map(Button::getCustomId).toList());
+    }
+
+    @Test
+    void ajudaEnsinaTodosOsComandosComExemploDoJogo() {
+        String ajuda = texto(mensagens.ajuda(JOGOS, CORE_KEEPER));
+
+        for (var comando : Comandos.definicoes()) {
+            assertTrue(comando.getName().equals("ajuda") || ajuda.contains("### /" + comando.getName()), ajuda);
+        }
+        assertTrue(ajuda.contains("`/craft item: Picareta de ferro`"), ajuda);
+    }
+
+    @Test
+    void itemMostraOndeAcharNoQueViraEParaQueServe() {
+        assertEquals("""
+                ## Minério de ferro
+                -# Iron Ore
+                ### Onde achar
+                Ruínas Esquecidas (Forgotten Ruins), nas paredes de pedra
+                ### Vira Barra de ferro
+                Fornalha, 17 s: 1x Minério de ferro
+                ### Barra de ferro serve para
+                - Bancada de ferro: **15**
+                - Picareta de ferro: **4**
+                - Bigorna de ferro: **10**
+                - Forno de fundição: **5**
+                - Bancada escarlate: **15**
+                -# ⛏️ Core Keeper, dados de core-keeper.fandom.com. Troque com /jogo""",
+                texto(mensagens.item(CORE_KEEPER, CORE_KEEPER.item("iron-ore"))));
+    }
+
+    @Test
+    void faltaDescontaOQueAPessoaTem() {
+        String falta = texto(mensagens.falta(picareta(), "10 madeiras, 3 barras de ferro, 2 peixes"));
+
+        assertTrue(falta.contains("Você tem: 10x Madeira, 3x Barra de ferro"), falta);
+        assertTrue(falta.contains("Não achei nesta receita: 2 peixes"), falta);
+        assertTrue(falta.contains("### Pegue\n**1x** Minério de ferro\n**1x** Minério de ouro\n"), falta);
+    }
+
+    @Test
+    void faltaAvisaQuandoSoPrecisaMontar() {
+        String falta = texto(mensagens.falta(picareta(), "4 madeiras, 4 barras de ferro, 1 barra de ouro"));
+
+        assertTrue(falta.contains("Você já tem todo o material."), falta);
+        assertFalse(falta.contains("Fornalha"), falta);
+    }
+
+    private static Pedido picareta() {
+        return new Pedido(Mensagens.BOTAO_FALTA, CORE_KEEPER, CORE_KEEPER.item("iron-pickaxe"), 1);
+    }
+
+    @Test
     void todaMensagemCabeNosLimitesDoDiscord() {
         for (Jogo jogo : LeitorDeJogos.lerTodos()) {
             conferir(mensagens.trocouDeJogo(null, jogo, JOGOS));
+            conferir(mensagens.ajuda(JOGOS, jogo));
             for (var item : jogo.itens()) {
                 // 50 é o tamanho aproximado de um ícone no texto.
                 assertTrue(texto(craft(jogo, item.slug(), 1000)).length() + 50 * 30 <= 4000);
                 conferir(craft(jogo, item.slug(), 1000));
                 conferir(mensagens.ondeAchar(jogo, item, 1000));
+                conferir(mensagens.item(jogo, item));
+                var pedido = new Pedido(Mensagens.BOTAO_FALTA, jogo, item, 1000);
+                conferir(mensagens.falta(pedido, "x".repeat(1000)));
+                assertEquals(pedido.id(), mensagens.perguntarOQueTem(pedido).getId());
             }
         }
     }

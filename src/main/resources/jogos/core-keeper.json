@@ -3,6 +3,7 @@
   "nome": "Core Keeper",
   "emoji": "⛏️",
   "cor": "#2FA8A0",
+  "exemplo": "iron-pickaxe",
   "fontes": ["https://core-keeper.fandom.com/wiki/Basic_Workbench", "https://core-keeper.fandom.com/wiki/Tin_Workbench", "https://core-keeper.fandom.com/wiki/Iron_Workbench", "https://core-keeper.fandom.com/wiki/Crafting"],
   "itens": [
     {"slug": "wood", "nome": "Wood", "nome_pt": "Madeira", "onde_achar": "Raízes de árvore perto da base inicial; dá para plantar"},

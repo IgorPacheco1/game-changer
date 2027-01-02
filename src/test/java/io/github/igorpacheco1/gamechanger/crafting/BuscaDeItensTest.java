@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 class BuscaDeItensTest {
 
-    private static final Jogo JOGO = new Jogo("teste", "Teste", "🎮", "#FFFFFF", List.of(), List.of(
+    private static final Jogo JOGO = new Jogo("teste", "Teste", "🎮", "#FFFFFF", null, List.of(), List.of(
             new Item("tin-ore", "Tin Ore", "Minério de estanho", null, List.of()),
             new Item("tin-bar", "Tin Bar", "Barra de estanho", null, List.of()),
             new Item("tin-anvil", "Tin Anvil", "Bigorna de estanho", null, List.of()),

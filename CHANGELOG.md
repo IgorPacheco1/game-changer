@@ -11,3 +11,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Comando `/jogo`, para cada pessoa escolher o jogo, com aviso visual da troca.
 - Comando `/craft`, com sugestões de itens ao digitar, etapas na ordem de fazer e tempo de fabricação.
 - Visual próprio para cada jogo, com imagem, cor e ícones.
+- Comando `/ajuda`, com exemplos do jogo ativo.
+- Comando `/item`, com onde achar, como fazer e para que serve.
+- Botão "O que falta?" no `/craft`, que desconta o que a pessoa já tem.
+- Política de privacidade, termos de uso e botão para apagar os próprios dados.

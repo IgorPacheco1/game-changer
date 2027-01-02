@@ -2,6 +2,7 @@ package io.github.igorpacheco1.gamechanger.crafting;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Tudo que é preciso para fabricar um item.
@@ -10,6 +11,11 @@ import java.util.Map;
  * @param etapas o que fabricar, na ordem de fazer; vazio se o item for matéria-prima
  */
 public record Craft(Map<Item, Long> materiaPrima, List<Etapa> etapas) {
+
+    /** Todos os itens que entram na conta, da matéria-prima ao item pronto. */
+    public List<Item> itens() {
+        return Stream.concat(materiaPrima.keySet().stream(), etapas.stream().map(Etapa::item)).toList();
+    }
 
     /**
      * @param fabricacoes quantas vezes usar a receita
